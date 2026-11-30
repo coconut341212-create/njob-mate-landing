@@ -179,8 +179,8 @@ main{display:block;width:100%}
   .mc.b{background:linear-gradient(135deg,#2B52F0,#0830E8);box-shadow:0 12px 26px rgba(8,48,232,.28)}
   .mc.c{background:#fff;border:2px solid #0830E8;box-shadow:0 10px 24px rgba(8,48,232,.14)}
   .bub[style*="--cl"]{border-radius:24px}
-  .cta{gap:0}
-  .cta-ar{right:12px}
+  .cta{gap:8px;padding:0 10px}
+  .cta-ar{position:static;right:auto;margin:0;flex:none;width:1.3em;height:1.3em}
   .acc{left:16px!important;top:118px!important;width:343px!important;gap:10px}
   .acc-i{border-radius:22px}
   .acc-q{min-height:58px;padding:0 18px;font-size:16px}
