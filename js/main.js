@@ -167,4 +167,60 @@
     }
     setTimeout(cycle, 3500);
   })();
+
+  /* ---------- 요소 선택 모드 (이 컴퓨터에서만): 주소 끝에 ?edit 를 붙이거나 Shift+E ----------
+     마우스를 올리면 요소 테두리와 이름이 보이고, 누르면 구역·이름·위치가 나옵니다. [복사]로 채팅에 붙여넣을 수 있습니다. */
+  (function () {
+    var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+    if (!local) return;
+    var box = document.createElement('div'), tip = document.createElement('div'), panel = document.createElement('div');
+    box.className = 'ed-box'; tip.className = 'ed-tip'; panel.className = 'ed-panel';
+    [box, tip, panel].forEach(function (e) { e.hidden = true; document.body.appendChild(e); });
+    var SEL = '.tx,.sh,.im,.cta,.ctab,.salary,.bub,.acc-i,.mc,.hov-fx,.mcard';
+    var picked = null, text = '';
+    function target(e) {
+      var t = e.target; if (!t.closest || t.closest('.ed-panel')) return null;
+      var el = t.closest(SEL) || t, L = el.closest('.L'); if (!L) return null;
+      return { el: el, L: L, sec: el.closest('.sec') };
+    }
+    function info(p) {
+      var L = p.L, b = (L.dataset.b || '').split(',').map(Number), name = L.dataset.n || '(이름 없음)';
+      var pos = b.length === 4 && !isNaN(b[0]) ? 'PC 위치 x ' + b[0] + ', y ' + b[1] + ', 폭 ' + (b[2] - b[0]) + ', 높이 ' + (b[3] - b[1]) : '직접 만든 요소';
+      var title = p.sec ? (p.sec.dataset.title || p.sec.id) : '';
+      return { head: '[' + title + '] ' + name, pos: pos, mode: matchMedia('(max-width: 767px)').matches ? '모바일 배치' : 'PC 배치' };
+    }
+    function draw(el) { var r = el.getBoundingClientRect(); box.hidden = false; box.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; }
+    function set(on) {
+      root.classList.toggle('edit', on);
+      if (!on) { box.hidden = tip.hidden = panel.hidden = true; picked = null; }
+    }
+    document.addEventListener('mouseover', function (e) {
+      if (!root.classList.contains('edit')) return;
+      var p = target(e); if (!p) return;
+      draw(p.el); var i = info(p);
+      tip.hidden = false; tip.textContent = i.head; tip.style.left = Math.min(e.clientX + 12, innerWidth - 240) + 'px'; tip.style.top = (e.clientY + 16) + 'px';
+    });
+    document.addEventListener('click', function (e) {
+      if (!root.classList.contains('edit')) return;
+      if (e.target.closest && e.target.closest('.ed-panel')) return;
+      var p = target(e); if (!p) return;
+      e.preventDefault(); e.stopPropagation();
+      var i = info(p); picked = p; draw(p.el);
+      text = i.head + ' · ' + i.pos + ' · ' + i.mode;
+      panel.hidden = false;
+      panel.innerHTML = '<b></b><span></span><i></i><button type="button">복사</button><button type="button" data-x="1">끄기</button>';
+      panel.children[0].textContent = i.head; panel.children[1].textContent = i.pos; panel.children[2].textContent = i.mode;
+    }, true);
+    panel.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.x) { set(false); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1200); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.shiftKey && (e.key === 'E' || e.key === 'e') && !/INPUT|TEXTAREA/.test((e.target || {}).tagName)) set(!root.classList.contains('edit'));
+      if (e.key === 'Escape' && root.classList.contains('edit') && !document.getElementById('apply').classList.contains('open')) set(false);
+    });
+    window.addEventListener('scroll', function () { if (picked && root.classList.contains('edit')) draw(picked.el); }, { passive: true });
+    if (/[?&]edit/.test(location.search)) set(true);
+  })();
 })();

@@ -196,3 +196,15 @@ main{display:block;width:100%}
   .salary[style*="--cl"] .won{font-size:12px}
   .salary[style*="--cl"] .grp{gap:3px}
 }
+
+/* ================= 요소 선택 모드 (?edit) — 이 컴퓨터에서만 동작 ================= */
+html.edit .L,html.edit .L *{pointer-events:auto!important;cursor:crosshair}
+html.edit .L[data-mh],html.edit .hit{pointer-events:none!important}
+html.edit .stage{user-select:none}
+.ed-box{position:fixed;z-index:9998;pointer-events:none;border:2px solid #FF3B7A;background:rgba(255,59,122,.10);border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.ed-tip{position:fixed;z-index:9999;pointer-events:none;max-width:240px;padding:5px 9px;border-radius:6px;background:#111827;color:#fff;font:600 12px/1.4 'S-CoreDream-5Medium',sans-serif}
+.ed-panel{position:fixed;z-index:10000;left:12px;bottom:12px;display:flex;flex-direction:column;gap:4px;max-width:min(92vw,360px);padding:12px 14px;border-radius:12px;background:#111827;color:#fff;font:500 12px/1.5 'S-CoreDream-5Medium',sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ed-panel b{font:700 14px/1.4 'S-CoreDream-7ExtraBold',sans-serif;word-break:keep-all}
+.ed-panel span,.ed-panel i{color:#c7d0e4;font-style:normal}
+.ed-panel button{all:unset;cursor:pointer;margin-top:6px;margin-right:6px;padding:6px 12px;border-radius:8px;background:#FF3B7A;color:#fff;font:700 12px 'S-CoreDream-6Bold',sans-serif;text-align:center;display:inline-block;width:fit-content}
+.ed-panel button[data-x]{background:#374151}

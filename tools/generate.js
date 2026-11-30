@@ -214,7 +214,7 @@ for (const [id, dirName] of PAGES) {
     else sty = (op < 1 ? `opacity:${f2(op)};` : '') + blend;
     sty += mvars(L.id) + bgvars(L);
     const attrs = (an ? ` data-a="${an.a}"` : '') + (sty ? ` style="${sty}"` : '');
-    let note = ` data-n="${esc(L.name)}"` + (ovAttrs[L.id] ? ' ' + ovAttrs[L.id] : '') + (ml && ml.hide.has(L.id) ? ' data-mh="1"' : '');
+    let note = ` data-n="${esc(L.name)}" data-b="${Math.round(L.left)},${Math.round(L.top)},${Math.round(L.right)},${Math.round(L.bottom)}"` + (ovAttrs[L.id] ? ' ' + ovAttrs[L.id] : '') + (ml && ml.hide.has(L.id) ? ' data-mh="1"' : '');
     body += `<div class="${cls.join(' ')}"${attrs}${note}>${el}</div>\n`;
     if (after[L.id]) body += after[L.id].join('\n') + '\n';
     if (L.id === (data.layers[0] || {}).id) {
@@ -234,10 +234,10 @@ for (const [id, dirName] of PAGES) {
   if (ml) fs.writeFileSync(path.join(ROOT, 'tools', '_final', 'mobile_' + id + '.json'), JSON.stringify({ h: ml.h, list: ml.list }));
   extras.filter(e => e.after === 'end').forEach(e => { body += withGroup(e) + '\n'; });
   if (ml && ml.card) body = body.replace('\n', `\n<div class="L m-only" data-n="모바일 카드"><div class="mcard" style="top:${ml.card.top}px;height:${ml.card.h}px"></div></div>\n`);
-  out.push(`<section class="sec" id="${id}" data-sec="${id}"${ov.secAttr || ''} style="--w:${sec.w};--h:${sec.h};--wm:375;--hm:${ml ? ml.h : sec.h};--bg:url(assets/bg/${id}.jpg)"><div class="stage">\n${body}</div></section>`);
+  out.push(`<section class="sec" id="${id}" data-sec="${id}" data-title="${esc(dirName.replace(/^\d+_?/, '').replace(/_/g, ' '))}"${ov.secAttr || ''} style="--w:${sec.w};--h:${sec.h};--wm:375;--hm:${ml ? ml.h : sec.h};--bg:url(../assets/bg/${id}.jpg)"><div class="stage">\n${body}</div></section>`);
 }
 
-const fontCss = Object.entries(FONT_FILES).map(([n, f]) => `@font-face{font-family:"${n}";src:url(fonts/${f}.otf) format("opentype");ascent-override:90%;descent-override:25.1%;line-gap-override:0%;font-display:swap}`).join('\n');
+const fontCss = Object.entries(FONT_FILES).map(([n, f]) => `@font-face{font-family:"${n}";src:url(../fonts/${f}.otf) format("opentype");ascent-override:90%;descent-override:25.1%;line-gap-override:0%;font-display:swap}`).join('\n');
 fs.writeFileSync(path.join(ROOT, 'index.html'), `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>삼성화재금융서비스 N잡메이트</title>
