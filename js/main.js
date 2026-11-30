@@ -42,8 +42,11 @@
     secs.forEach(enter);
   } else {
     secs.forEach(function (s) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { enter(e.target); io.disconnect(); } }); },
-        { threshold: parseFloat(s.dataset.th) || 0.18, rootMargin: '0px 0px -6% 0px' });
+      var th = parseFloat(s.dataset.th) || 0.18, again = !isMobile();   // PC: 페이지를 넘길 때마다 효과가 다시 나온다 (폰은 한 번만)
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) {
+        if (e.isIntersecting && e.intersectionRatio >= th) { enter(e.target); if (!again) io.disconnect(); }
+        else if (again && e.intersectionRatio === 0) e.target.classList.remove('in');           // 화면에서 완전히 벗어나면 처음 상태로
+      }); }, { threshold: [0, th], rootMargin: '0px 0px -6% 0px' });
       io.observe(s);
     });
     enter(secs[0]);
