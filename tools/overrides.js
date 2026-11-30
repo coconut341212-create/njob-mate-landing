@@ -109,13 +109,14 @@ P.hero = (d) => {
   d.layers.forEach(l => { anim[l.id] = false; });                 // 요청한 것만 움직인다
   [7, 48, 49].forEach((id, k) => { anim[id] = { a: 'up', d: 0.15 + k * 0.05 }; });   // 220 + 지폐
   anim[50] = { a: 'up', d: 0.3 };                                  // 만원
+  [26, 27, 28, 29, 30, 31, 32].forEach((id, k) => { anim[id] = { a: 'notif', d: +(0.7 + k * 0.04).toFixed(2) }; });   // 입금 알림이 딱 뜬다
   const g1 = d.layers.filter(l => /^(33 말풍선 꼬리 흰색|34 말풍선 월급은 그대로)$/.test(l.name)).map(l => l.id);
   const g2 = d.layers.filter(l => /^(35 말풍선 꼬리 파랑|36 말풍선 입금은 하나 더)$/.test(l.name)).map(l => l.id);
   seq(anim, g1, 'up', 1.0); seq(anim, g2, 'up', 1.6);
   const t941 = byName(d, /^20 9:41$/); if (t941) { t941.text.transform[5] += 9; t941.top += 9; t941.bottom += 9; }
   const ids = d.layers.filter(l => /^(12 CTA 버튼 링|12 CTA 버튼|13 지금 신청하면 90만원 혜택|14 도형|14 →)$/.test(l.name)).map(l => l.id);
   makeCta(d, ids, '지금 신청하면 90만원 혜택', byName(d, /^12 CTA 버튼$/).id, extras, null);
-  return { anim, extras };
+  return { anim, extras, attrs: { 26: 'data-pulse="1"' } };
 };
 
 P.merit1 = (d) => {
