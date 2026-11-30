@@ -38,7 +38,7 @@
 
   /* ---------- 구역이 보이면 등장 애니메이션 시작 ---------- */
   function enter(sec) { sec.classList.add('in'); }
-  if (staticMode || reduce || isMobile() || !('IntersectionObserver' in window)) {   // 폰은 스크롤 중 나타나는 효과 없이 바로 보여준다(깜빡임 방지)
+  if (staticMode || reduce || !('IntersectionObserver' in window)) {
     secs.forEach(enter);
   } else {
     secs.forEach(function (s) {
