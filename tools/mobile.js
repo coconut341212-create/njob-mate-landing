@@ -161,10 +161,12 @@ M.merit4 = d => {
   };
 };
 
-// 예상 수입 계산기: PC처럼 가로로 3칸(월급 + 입금 = 합계)을 한 줄에 놓고, 한 화면에 다 보이게 한다
+// 예상 수입 계산기: 한 줄에 3칸을 넣으면 숫자가 도형에 닿으므로 2줄로 쌓는다
+//   1줄: 내 월급 + N잡메이트 입금 / 2줄: 이번 달 입금 합계(가로 전체)
 M.calc = d => {
-  const CW = 97, GAP = 26, X0 = 16, CH = 128;
-  const lefts = [X0, X0 + CW + GAP, X0 + 2 * (CW + GAP)], cx = lefts.map(l => l + CW / 2);
+  const X0 = 16, FULL = 343, PLUS = 27, CW = (FULL - PLUS) / 2, CH = 124, EQ = 30;
+  const lefts = [X0, X0 + CW + PLUS], cx = lefts.map(l => l + CW / 2), cxFull = X0 + FULL / 2;
+  const iconCy = 26, labelCy = 54, numCy = 92;                          // 세 칸의 같은 줄은 같은 높이에
   const at = (ids, s, x, cy, y0) => ({ ids, s, anchor: 'center', x, y: y0 + cy - hOf(d, ids, s) / 2, free: true });
   return {
     hide: [2, 3, 14, 15, 18, 19, 27, 33],
@@ -175,15 +177,16 @@ M.calc = d => {
       { ids: [7], fit: true, maxS: .65, gap: 8 },
       { box: 'tabs', pos: { l: 16, w: 109, h: 40, f: 13, gapx: 8 }, gap: G_BLK - 6 },
       { fn: y0 => {
-        const iconCy = 32, labelCy = 66, numCy = 102;                   // 세 칸의 같은 줄은 같은 높이에
-        const blocks = [];
-        lefts.forEach((l, i) => blocks.push({ box: ['cardA', 'cardB', 'cardC'][i], pos: { l, w: CW, h: CH }, y: y0, free: true }));
+        const y1 = y0 + CH + EQ, blocks = [];
+        blocks.push({ box: 'cardA', pos: { l: lefts[0], w: CW, h: CH }, y: y0, free: true });
+        blocks.push({ box: 'cardB', pos: { l: lefts[1], w: CW, h: CH }, y: y0, free: true });
+        blocks.push({ box: 'cardC', pos: { l: X0, w: FULL, h: CH }, y: y1, free: true });
         blocks.push(at([16], .34, cx[0], iconCy, y0), at([17], .72, cx[0], labelCy, y0));
-        blocks.push({ box: 'salary', pos: { l: cx[0] - 44, w: 88, h: 36, f: 15 }, y: y0 + numCy - 18, free: true });
-        blocks.push(at([28], .32, cx[1], iconCy, y0), at([29], .56, cx[1], labelCy, y0), at([30], .36, cx[1], numCy, y0));
-        blocks.push(at([34], .34, cx[2], iconCy, y0), at([35], .58, cx[2], labelCy, y0), at([36], .38, cx[2], numCy, y0));
-        blocks.push(at([25, 26], .4, (lefts[0] + CW + lefts[1]) / 2, CH / 2, y0), at([31, 32], .4, (lefts[1] + CW + lefts[2]) / 2, CH / 2, y0));
-        return { blocks, end: y0 + CH };
+        blocks.push({ box: 'salary', pos: { l: cx[0] - (CW - 24) / 2, w: CW - 24, h: 38, f: 18 }, y: y0 + numCy - 19, free: true });
+        blocks.push(at([28], .32, cx[1], iconCy, y0), at([29], .56, cx[1], labelCy, y0), at([30], .46, cx[1], numCy, y0));
+        blocks.push(at([34], .34, cxFull, iconCy, y1), at([35], .58, cxFull, labelCy, y1), at([36], .56, cxFull, numCy, y1));
+        blocks.push(at([25, 26], .4, (lefts[0] + CW + lefts[1]) / 2, CH / 2, y0), at([31, 32], .4, cxFull, CH + EQ / 2, y0));
+        return { blocks, end: y1 + CH };
       }, gap: G_BLK - 4 },
       { box: 'bub', pos: { l: 38, w: 299, h: 40, f: 15 }, gap: G_BLK + 2 },
       { cta: 'cta', gap: G_BLK, f: 20 },
@@ -221,13 +224,17 @@ M.steps = d => {
       { ids: [22, 23], s: 1, gap: G_TAG - 2 },
       { fn: y0 => {
         const blocks = []; cardTop = y0; cardH = rowH * 4 + padC * 2;
+        const wOf = (ids, sc) => { const [x0, , x1] = bbox(d, ids); return (x1 - x0) * sc; };
+        const illW = Math.max(...steps.map(r => wOf([r[0]], .6)));                       // 4줄이 같은 세로선에 서도록 가장 넓은 칸 기준
+        const txtW = Math.max(...steps.map(r => Math.max(wOf([r[1], r[2]], 1), wOf([r[3]], .85))));
+        const GX = 18, x0 = (W - (illW + GX + txtW)) / 2, cIll = x0 + illW / 2, cTxt = x0 + illW + GX + txtW / 2;   // 일러스트+글자 묶음을 카드 가운데로
         steps.forEach(([ill, pill, step, label], i) => {
           const y = y0 + padC + i * rowH;
           const ih = hOf(d, [ill], .6);
-          blocks.push({ ids: [ill], s: .6, anchor: 'left', x: 30, y: y + (rowH - ih) / 2, free: true });
+          blocks.push({ ids: [ill], s: .6, anchor: 'center', x: cIll, y: y + (rowH - ih) / 2, free: true });
           const gh = hOf(d, [pill, step], 1) + 8 + hOf(d, [label], .85), top = y + (rowH - gh) / 2;
-          blocks.push({ ids: [pill, step], s: 1, anchor: 'left', x: 132, y: top, free: true });
-          blocks.push({ ids: [label], s: .85, anchor: 'left', x: 132, y: top + hOf(d, [pill, step], 1) + 8, free: true });
+          blocks.push({ ids: [pill, step], s: 1, anchor: 'center', x: cTxt, y: top, free: true });
+          blocks.push({ ids: [label], s: .85, anchor: 'center', x: cTxt, y: top + hOf(d, [pill, step], 1) + 8, free: true });
         });
         return { blocks, end: y0 + cardH };
       }, gap: G_BLK },
