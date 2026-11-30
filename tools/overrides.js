@@ -39,7 +39,7 @@ function stripChar(layer, re) {
 function ctaHtml(box, label, delay) {
   const [l, t, r, b] = box;
   const anim = delay === null ? '' : ` data-a="pop" style="--d:${delay}s;"`;
-  return `<div class="L"${anim} data-n="CTA 버튼"><a class="cta" href="#closing" style="left:${l}px;top:${t}px;width:${r - l}px;height:${b - t}px;font-size:${CTA_FONT}px">`
+  return `<div class="L"${anim} data-n="CTA 버튼"><a class="cta" href="#closing" style="left:${l}px;top:${t}px;width:${r - l}px;height:${b - t}px;font-size:${CTA_FONT}px;%%box:cta%%">`
     + `<span class="cta-t">${esc(label)}</span><span class="cta-ar" aria-hidden="true"><svg viewBox="0 0 24 24" width="62%" height="62%"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>`;
 }
 function makeCta(d, ids, label, shapeId, extras, delay) {
@@ -148,6 +148,7 @@ P.merit3 = (d) => {
     anim[b.id] = { a: 'pop', d: +(0.15 + bi * 0.05).toFixed(2) };            // 칸이 차례로 나타남
     const bd = anim[b.id].d;
     const logo = d.layers.find(l => l.type === 'image' && l.w < 202 && (l.left + l.right) / 2 > b.left && (l.left + l.right) / 2 < b.right && (l.top + l.bottom) / 2 > b.top && (l.top + l.bottom) / 2 < b.bottom);
+    (d.m3pairs = d.m3pairs || []).push(logo ? [b.id, logo.id] : [b.id]);       // 모바일 배치용: 칸과 로고를 한 쌍으로
     if (logo) {
       // 투명한 여백을 빼고, 실제로 그려진 로고 부분의 중심을 도형 중심에 맞춘다
       const ink = logo.ink || [0, 0, logo.w, logo.h];
@@ -160,6 +161,7 @@ P.merit3 = (d) => {
   });
   const ring = byName(d, /링$/), tagS = byId(d, 39), tagT = byId(d, 40), cur = byId(d, 38);
   [[ring, 'ring'], [tagS, 'tag'], [tagT, 'tag'], [cur, 'cursor']].forEach(([l, k]) => { if (l) { attrs[l.id] = `data-m3="${k}"`; anim[l.id] = false; } });
+  d.m3hide = [ring, tagS, tagT, cur].filter(Boolean).map(l => l.id);          // 모바일에서는 마우스 선택 연출을 숨긴다
   return { anim, attrs, secAttr: ' data-th="0.3"', blendBottom: 'm3_bot' };
 };
 
@@ -169,8 +171,8 @@ P.merit4 = (d) => {
   const extras = [];
   [2, 3, 4, 5].forEach((id, k) => {
     const c = byId(d, id); const st = `left:${c.left + 1}px;top:${c.top + 1}px;width:${c.right - c.left - 2}px;height:${c.bottom - c.top - 2}px`;
-    extras.push({ after: id, html: `<div class="L" data-n="카드 호버 효과"><div class="hov-fx" data-k="${k}" style="${st}"></div></div>` });
-    extras.push({ after: 'end', html: `<div class="L" data-n="카드 호버 영역"><div class="hov-hit" data-k="${k}" style="${st}"></div></div>` });
+    extras.push({ after: id, html: `<div class="L pc-only" data-n="카드 호버 효과"><div class="hov-fx" data-k="${k}" style="${st}"></div></div>` });
+    extras.push({ after: 'end', html: `<div class="L pc-only" data-n="카드 호버 영역"><div class="hov-hit" data-k="${k}" style="${st}"></div></div>` });
   });
   return { anim: {}, extras, blendTop: 'm4_top', blendBottom: 'm4_bot' };
 };
@@ -180,16 +182,16 @@ P.calc = (d) => {
   drop(d, [8, 9, 10, 11, 12, 13]);                       // 탭 3개 → 눌리는 버튼
   extras.push({ after: 'end', html: '<div class="L calc-ui" data-a="up" style="--d:0.2s;" data-n="계산기 탭">'
     + [['worker', '직장인', 209, 1], ['home', '주부·육아', 505, 0], ['free', '자영업·프리랜서', 801, 0]].map(([k, t, x, on]) =>
-      `<button type="button" class="ctab${on ? ' on' : ''}" data-p="${k}" style="left:${x}px;top:227px;width:280px;height:62px">${t}</button>`).join('') + '</div>' });
+      `<button type="button" class="ctab${on ? ' on' : ''}" data-p="${k}" style="left:${x}px;top:227px;width:280px;height:62px;%%box:tabs:${on ? 0 : x === 505 ? 1 : 2}%%">${t}</button>`).join('') + '</div>' });
   drop(d, [20, 21, 22, 23, 24]);                          // 월급 숫자·커서·원·연필 → 입력칸
-  extras.push({ after: 'end', html: '<div class="L calc-ui" data-a="up" style="--d:0.35s;" data-n="월급 입력"><label class="salary" style="left:109px;top:512px;width:261px;height:87px">'
+  extras.push({ after: 'end', xid: 'salary', html: '<div class="L calc-ui" data-a="up" style="--d:0.35s;" data-n="월급 입력"><label class="salary" style="left:109px;top:512px;width:261px;height:87px">'
     + '<span class="grp"><input id="salary" type="text" inputmode="numeric" autocomplete="off" maxlength="9" value="1,980,000" aria-label="월급 입력"><span class="won">원</span></span>'
     + '<span class="ghost" aria-hidden="true">1,980,000</span><span class="pen" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></label></div>' });
   drop(d, [37, 38, 39]);                                  // 옛 말풍선 → 새 말풍선
-  extras.push({ after: 'end', html: '<div class="L" data-a="up" style="--d:0.5s;" data-n="말풍선"><div class="bub" style="left:470px;top:684px;width:340px;height:56px">'
+  extras.push({ after: 'end', html: '<div class="L" data-a="up" style="--d:0.5s;" data-n="말풍선"><div class="bub" style="left:470px;top:684px;width:340px;height:56px;%%box:bub%%">'
     + '<span class="bub-t">월급은 그대로, 입금은 하나 더</span><i class="bub-tail"></i><i class="bub-dot d1"></i><i class="bub-dot d2"></i></div></div>' });
   makeCta(d, [40, 41, 42, 44, 45, 46], '지금 신청하면 90만원 혜택', 41, extras, 0.7);
-  return { anim: {}, extras, attrs: { 36: 'data-live="total"' }, blendTop: 'calc_top', secAttr: ' data-calc="1"' };
+  return { anim: {}, extras, attrs: { 36: 'data-live="total"' }, blendTop: 'calc_top', secAttr: ' data-calc="1"', extraBoxes: { salary: [109, 512, 370, 599] } };
 };
 
 P.closing = (d) => {

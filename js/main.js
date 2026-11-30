@@ -8,12 +8,14 @@
   /* ---------- 화면 폭에 맞춰 1280 디자인을 비율대로 ---------- */
   var secs = [].slice.call(document.querySelectorAll('.sec'));
   /* 구역마다: 가로 폭에 맞추되, 세로가 화면보다 크면 화면 높이에 맞춰 더 줄인다 */
+  var mq = window.matchMedia('(max-width: 767px)');
+  function isMobile() { return mq.matches; }                      // 휴대폰 폭이면 모바일 배치(375px 기준)를 쓴다
   function fit() {
     var vw = root.clientWidth, vh = window.innerHeight;
     root.style.setProperty('--k', (vw / DESIGN_W).toFixed(5));
     secs.forEach(function (s) {
       var h = parseFloat(s.style.getPropertyValue('--h')) || 1000;
-      var k = staticMode ? vw / DESIGN_W : Math.min(vw / DESIGN_W, vh / h);
+      var k = isMobile() ? vw / 375 : (staticMode ? vw / DESIGN_W : Math.min(vw / DESIGN_W, vh / h));
       s.style.setProperty('--k', k.toFixed(5));
     });
   }
@@ -40,7 +42,7 @@
 
   /* ---------- 장점3: 마우스가 한 칸을 눌러 선택한다 ---------- */
   (function () {
-    var sec = $('#merit3'); if (!sec || reduce || staticMode) return;
+    var sec = $('#merit3'); if (!sec || reduce || staticMode || isMobile()) return;
     var cursor = $('[data-m3=cursor]', sec), ring = $('[data-m3=ring]', sec), tags = $$('[data-m3=tag]', sec);
     if (!cursor || !ring) return;
     sec.classList.add('m3-anim');
@@ -128,9 +130,12 @@
   /* ---------- 자주 묻는 질문: 눌러서 펼치기 ---------- */
   (function () {
     var sec = $('#faq'); if (!sec) return;
-    var acc = $('.acc', sec), baseH = parseInt(sec.style.getPropertyValue('--h'), 10) || 1000;
+    var acc = $('.acc', sec), baseH = parseInt(sec.style.getPropertyValue('--h'), 10) || 1000, baseM = 600;
     if (!acc) return;
-    function resize() { sec.style.setProperty('--h', Math.max(baseH, Math.ceil(194 + acc.offsetHeight + 125))); if (window.njFit) window.njFit(); }
+    function resize() {
+      var m = isMobile(), v = m ? Math.max(baseM, Math.ceil(118 + acc.offsetHeight + 70)) : Math.max(baseH, Math.ceil(194 + acc.offsetHeight + 125));
+      sec.style.setProperty(m ? '--hm' : '--h', v); if (window.njFit) window.njFit();
+    }
     $$('.acc-q', acc).forEach(function (q) {
       q.addEventListener('click', function () {
         var item = q.parentNode, open = !item.classList.contains('open');

@@ -2,6 +2,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const OV = require('./overrides.js');
+const MOB = require('./mobile.js');
 const PAGES = [['hero', '히어로'], ['merit1', '장점1_교육축하금'], ['merit2', '장점2_가족지인영업'], ['merit3', '장점3_보험회사비교'], ['merit4', '장점4_출퇴근없는활동'],
   ['calc', '하루맞춤_입금계산기'], ['worry', '시작전걱정'], ['steps', '4단계'], ['video', '영상'], ['faq', 'FAQ'], ['closing', '마무리']];
 const FONT_FILES = { 'S-CoreDream-3Light': 'SCDream3', 'S-CoreDream-4Regular': 'SCDream4', 'S-CoreDream-5Medium': 'SCDream5', 'S-CoreDream-6Bold': 'SCDream6', 'S-CoreDream-7ExtraBold': 'SCDream7', 'S-CoreDream-8Heavy': 'SCDream8', 'S-CoreDream-9Black': 'SCDream9' };
@@ -178,6 +179,9 @@ for (const [id, dirName] of PAGES) {
   const ov = (OV.P[id] ? OV.P[id](data) : null) || {};
   OV.snap(data, id);
   OV.extendBg(data);
+  const ml = MOB.M[id] ? MOB.layout(data, MOB.M[id](data), ov.extraBoxes) : null;       // 모바일 배치
+  const mvars = k => { const v = ml && ml.vars[k]; return v ? `--ox:${f2(v.ox)}px;--oy:${f2(v.oy)}px;--mx:${f2(v.mx)}px;--my:${f2(v.my)}px;--msx:${f2(v.sx)};--msy:${f2(v.sy)};` : ''; };
+  const bgvars = L => (ml && !ml.vars[L.id] && (L.right - L.left) >= 1270) ? `--ox:0px;--oy:0px;--mx:-452.5px;--my:0px;--msx:1;--msy:${f2(ml.h / data.height)};` : '';
   const ovAnim = ov.anim || {}, ovAttrs = ov.attrs || {}, extras = ov.extras || [];
   const after = {}; extras.filter(e => e.after !== 'end').forEach(e => { (after[e.after] = after[e.after] || []).push(e.html); });
   const sec = { w: data.width, h: data.height }, ctx = { n: 0 };
@@ -196,8 +200,9 @@ for (const [id, dirName] of PAGES) {
     let sty = '';
     if (an) { sty = `--d:${an.d.toFixed(2)}s;` + (op < 1 ? `--o:${f2(op)};` : '') + blend; if (an.float) cls.push('float'); }
     else sty = (op < 1 ? `opacity:${f2(op)};` : '') + blend;
+    sty += mvars(L.id) + bgvars(L);
     const attrs = (an ? ` data-a="${an.a}"` : '') + (sty ? ` style="${sty}"` : '');
-    let note = ` data-n="${esc(L.name)}"` + (ovAttrs[L.id] ? ' ' + ovAttrs[L.id] : '');
+    let note = ` data-n="${esc(L.name)}"` + (ovAttrs[L.id] ? ' ' + ovAttrs[L.id] : '') + (ml && ml.hide.has(L.id) ? ' data-mh="1"' : '');
     body += `<div class="${cls.join(' ')}"${attrs}${note}>${el}</div>\n`;
     if (after[L.id]) body += after[L.id].join('\n') + '\n';
     if (L.id === (data.layers[0] || {}).id) {
@@ -214,8 +219,21 @@ for (const [id, dirName] of PAGES) {
   }
   fs.mkdirSync(path.join(ROOT, 'tools', '_final'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'tools', '_final', id + '.json'), JSON.stringify({ height: data.height, layers: data.layers.map(l => ({ id: l.id, type: l.type, name: l.name, left: l.left, top: l.top, right: l.right, bottom: l.bottom, text: l.text ? { t: l.text.text, tf: l.text.transform, just: (l.text.paragraphStyle || {}).justification, sz: l.text.style.fontSize, col: l.text.style.fillColor } : undefined })) }));
-  extras.filter(e => e.after === 'end').forEach(e => { body += e.html + '\n'; });
-  out.push(`<section class="sec" id="${id}" data-sec="${id}"${ov.secAttr || ''} style="--w:${sec.w};--h:${sec.h};--bg:url(assets/bg/${id}.jpg)"><div class="stage">\n${body}</div></section>`);
+  // 모바일: 직접 만든 요소(CTA, 탭, 입력칸 등)의 위치 표시를 채워 넣는다
+  const fillTokens = h => h.replace(/%%box:(\w+)(?::(\d+))?%%/g, (m, name, idx) => {
+    const b = ml && ml.box[name]; if (!b) return '';
+    const l = b.gapx != null && idx != null ? b.l + (+idx) * (b.w + b.gapx) : b.l;
+    return `--cl:${f2(l)}px;--ct:${f2(b.t)}px;--cw:${f2(b.w)}px;--ch:${f2(b.h)}px;--cf:${f2(b.f)}px;`;
+  });
+  const withGroup = e => {
+    let h = fillTokens(e.html);
+    const v = e.xid && mvars(e.xid);
+    if (v) h = /^<div class="L[^>]*style="/.test(h) ? h.replace(/^(<div class="L[^>]*style=")/, `$1${v}`) : h.replace(/^<div class="L([^"]*)"/, `<div class="L$1" style="${v}"`);
+    return h;
+  };
+  extras.filter(e => e.after === 'end').forEach(e => { body += withGroup(e) + '\n'; });
+  if (ml && ml.card) body = body.replace('\n', `\n<div class="L m-only" data-n="모바일 카드"><div class="mcard" style="top:${ml.card.top}px;height:${ml.card.h}px"></div></div>\n`);
+  out.push(`<section class="sec" id="${id}" data-sec="${id}"${ov.secAttr || ''} style="--w:${sec.w};--h:${sec.h};--wm:375;--hm:${ml ? ml.h : sec.h};--bg:url(assets/bg/${id}.jpg)"><div class="stage">\n${body}</div></section>`);
 }
 
 const fontCss = Object.entries(FONT_FILES).map(([n, f]) => `@font-face{font-family:"${n}";src:url(fonts/${f}.otf) format("opentype");ascent-override:90%;descent-override:25.1%;line-gap-override:0%;font-display:swap}`).join('\n');
