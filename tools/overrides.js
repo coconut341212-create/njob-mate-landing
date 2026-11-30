@@ -133,7 +133,10 @@ P.merit2 = (d) => {
   const off = id => (id <= 10 || (id >= 16 && id <= 19)) ? 0 : [25, 26, 27, 28].includes(id) ? 0.5 : 0.25;
   L.forEach(id => { anim[id] = { a: 'up', d: 0.2 + off(id) }; });
   R.forEach(id => { anim[id] = { a: 'up', d: 1.15 + off(id) }; });
-  stripChar(byId(d, 26), /[✕✖×]\s*/g); stripChar(byId(d, 28), /[✕✖×]\s*/g);
+  [26, 28].forEach(id => {                                  // "가족 영업"/"지인 영업" 자리를 파란 "아니요"로
+    const L = byId(d, id); L.text.text = '아니요'; L.text.styleRuns = [];
+    L.text.style = { ...L.text.style, fontSize: 26, font: { name: 'S-CoreDream-7ExtraBold' }, fillColor: { r: 8, g: 48, b: 232 } };
+  });
   drop(d, [9, 18]);                                      // 말풍선 왼쪽 위에 남아 있던 작은 ✕
   makeCta(d, [29, 30], '부담없이 바로 시작할 수 있어요', 29, extras, 2.0);
   return { anim, extras };
@@ -212,6 +215,7 @@ P.worry = (d) => {
 
 P.steps = (d) => {
   const anim = {};
+  [22, 23].forEach(id => { const L = byId(d, id); if (L) { L.text.transform[4] += 3; L.left += 3; L.right += 3; } });   // 제목 한 줄이 화면 가운데에 오도록
   const g = [[6, 10, 14, 24], [7, 11, 15, 21], [8, 12, 16, 25], [9, 13, 17, 26]];
   const t = [0.6, 1.5, 2.4, 3.3];
   g.forEach((ids, i) => seq(anim, ids, 'up', t[i]));

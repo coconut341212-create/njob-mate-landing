@@ -22,8 +22,11 @@ const wOf = (d, ids, s, boxes) => { const [x0, , x1] = bbox(d, ids, boxes); retu
 /* spec.blocks: [{ ids, s | fit, anchor:'left'|'center'|'right', x, y, gap, cta, box, fn, free }]
    y 를 주지 않으면 앞 블록 아래에 gap 만큼 띄워 쌓는다. free:true 는 쌓는 위치(cursor)를 움직이지 않는다.
    fn(y) 은 y 에서 시작하는 하위 블록 목록과 끝 위치({blocks, end})를 돌려준다. */
-function layout(d, spec, boxes) {
-  const vars = {}, hide = new Set(spec.hide || []), mbox = {}, reg = {};
+const fs = require('fs'), path = require('path');
+function loadFix() { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'mobile_fix.json'), 'utf8')); } catch (e) { return {}; } }
+
+function layout(d, spec, boxes, secId) {
+  const vars = {}, hide = new Set(spec.hide || []), mbox = {}, reg = {}, FIX = loadFix(), list = [];
   let cursor = spec.top || 0, bottom = 0;
   const place = b => {
     if (b.fn) {
@@ -32,7 +35,7 @@ function layout(d, spec, boxes) {
     }
     if (b.cta) {                                                    // CTA는 줄이지 않고 손가락 크기로 따로 만든다
       const y = b.y != null ? b.y : cursor + (b.gap || 0);
-      mbox[b.cta] = { l: (W - (b.w || 327)) / 2, t: y, w: b.w || 327, h: b.h || 58, f: b.f || 18 };
+      mbox[b.cta] = { l: (W - (b.w || 327)) / 2, t: y, w: b.w || 327, h: b.h || 58, f: b.f || 20 };
       cursor = y + (b.h || 58); bottom = Math.max(bottom, cursor); return;
     }
     if (b.box) {                                                    // 직접 만든 요소(탭, 말풍선, 카드 등): 모바일 위치를 그대로 지정
@@ -49,14 +52,16 @@ function layout(d, spec, boxes) {
     const w = gw * sx, h = gh * sy;
     const y = b.y != null ? b.y : cursor + (b.gap || 0);
     const ax = b.anchor || 'center', ex = b.x != null ? b.x : (ax === 'center' ? W / 2 : ax === 'left' ? 16 : W - 16);
-    const X = ax === 'center' ? ex - w / 2 : ax === 'left' ? ex : ex - w;
+    const fixDx = ax === 'center' ? (FIX[secId + ':' + b.ids[0]] || 0) : 0;      // 화면에서 잰 오차 보정(tools/measure_mobile.py)
+    const X = (ax === 'center' ? ex - w / 2 : ax === 'left' ? ex : ex - w) + fixDx;
+    list.push({ ids: b.ids, X, Y: y, w, h, anchor: ax, text: b.ids.every(id => typeof id === 'number' && (d.layers.find(q => q.id === id) || {}).type === 'text') });
     for (const id of b.ids) vars[id] = { ox: x0, oy: y0, mx: X - x0, my: y - y0, sx, sy };
     reg[b.name || b.ids[0]] = { X, Y: y, w, h };
     if (!b.free) cursor = Math.max(cursor, y + h);
     bottom = Math.max(bottom, y + h);
   };
   (spec.blocks || []).forEach(place);
-  const res = { vars, hide, box: mbox, reg, card: spec.card, h: spec.h || Math.ceil(Math.max(cursor, bottom) + (spec.pad != null ? spec.pad : PAD)) };
+  const res = { vars, hide, box: mbox, reg, list, card: spec.card, h: spec.h || Math.ceil(Math.max(cursor, bottom) + (spec.pad != null ? spec.pad : PAD)) };
   if (spec.post) spec.post(res);
   return res;
 }
@@ -68,24 +73,25 @@ M.hero = d => ({
   blocks: [
     { ids: [41, 42, 43], s: .85, anchor: 'left', x: 16, y: 16, free: true },
     { ids: [44, 45], s: .85, anchor: 'right', x: 359, y: 20, free: true },
-    { ids: [3, 5], s: .55, anchor: 'left', x: -22, y: 62, free: true },
-    { ids: [4, 6], s: .5, anchor: 'right', x: 392, y: 218, free: true },
-    { ids: [46, 47], s: .85, y: 86 },
-    { ids: [48, 49, 7, 50], fit: true, maxS: .56, gap: G_TAG + 2, name: 'money' },
+    { ids: [3, 5], s: .55, anchor: 'left', x: -22, y: 74, free: true },
+    { ids: [4, 6], s: .5, anchor: 'right', x: 392, y: 232, free: true },
+    { ids: [46, 47], s: .85, y: 100 },                              // 출퇴근 없이, 를 조금 내림
+    { ids: [48, 49, 7, 50], fit: true, maxS: .56, gap: G_TAG + 8, name: 'money' },   // 220만원도 조금 내림
     { ids: [8], fit: true, maxS: .7, gap: G_TAG },
     { ids: [9], s: .8, gap: 8 },
-    { cta: 'cta', gap: G_BLK },
-    { ids: [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32], s: .8, gap: G_BLK + 8, name: 'phone' },
+    { cta: 'cta', gap: G_BLK, f: 20 },
+    { ids: [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32], s: .62, gap: G_BLK + 8, name: 'phone' },
   ],
-  post(res) {                                                       // 말풍선은 폰 아래쪽 가장자리에 걸치게
-    const p = res.reg.phone, s2 = .6, yb = p.Y + p.h - 12;
-    const put = (ids, anchor, x) => {
+  post(res) {                                                       // 말풍선은 폰 양옆(시계 높이)에 걸치게
+    const p = res.reg.phone, s2 = .55;
+    const put = (ids, anchor, x, y) => {
       const [x0, y0, x1] = bbox(d, ids), w = (x1 - x0) * s2;
       const X = anchor === 'left' ? x : x - w;
-      ids.forEach(id => { res.vars[id] = { ox: x0, oy: y0, mx: X - x0, my: yb - y0, sx: s2, sy: s2 }; });
+      ids.forEach(id => { res.vars[id] = { ox: x0, oy: y0, mx: X - x0, my: y - y0, sx: s2, sy: s2 }; });
     };
-    put([33, 34, 35], 'left', 14); put([36, 37, 38], 'right', 361);
-    res.h = Math.ceil(yb + 32 + 40);
+    put([33, 34, 35], 'left', 2, p.Y + 54);
+    put([36, 37, 38], 'right', 373, p.Y + 92);
+    res.h = Math.ceil(p.Y + p.h + 40);
   },
 });
 
@@ -94,10 +100,10 @@ M.merit1 = d => ({
     { ids: [5, 6], s: .9, y: PAD },
     { ids: [8], fit: true, maxS: .67, gap: G_TAG },
     { ids: [9, 3, 4, 2, 7], fit: true, maxS: .5, gap: G_BLK - 4 },
-    { ids: [10], s: .95, gap: G_BLK - 4 },
-    { ids: [11], s: .95, gap: 8 },
-    { ids: [12], s: .55, anchor: 'left', x: 20, gap: G_BLK, free: true },
-    { ids: [13], s: .55, anchor: 'right', x: 355, gap: G_BLK, free: true },
+    { ids: [10], s: .8, gap: G_BLK - 6 },                           // 회색 글씨는 더 작게
+    { ids: [11], s: .72, gap: 8 },
+    { ids: [12], s: .55, anchor: 'center', x: W / 2 - 62, gap: G_BLK, free: true },     // 일러스트 두 개를 가운데 기준으로 나란히
+    { ids: [13], s: .55, anchor: 'center', x: W / 2 + 62, gap: G_BLK, free: true },
   ],
 });
 
@@ -155,43 +161,32 @@ M.merit4 = d => {
   };
 };
 
-// 예상 수입 계산기: 한 화면(약 650px)에 다 보이도록 작은 카드 3장으로 새로 짠다
+// 예상 수입 계산기: PC처럼 가로로 3칸(월급 + 입금 = 합계)을 한 줄에 놓고, 한 화면에 다 보이게 한다
 M.calc = d => {
-  const CARD_X = 16, CARD_W = 343;
+  const CW = 97, GAP = 26, X0 = 16, CH = 128;
+  const lefts = [X0, X0 + CW + GAP, X0 + 2 * (CW + GAP)], cx = lefts.map(l => l + CW / 2);
+  const at = (ids, s, x, cy, y0) => ({ ids, s, anchor: 'center', x, y: y0 + cy - hOf(d, ids, s) / 2, free: true });
   return {
     hide: [2, 3, 14, 15, 18, 19, 27, 33],
-    pad: 24,
+    pad: 28,
     blocks: [
-      { ids: [4, 5], s: .8, y: 22 },
-      { ids: [6], fit: true, maxS: .55, gap: 10 },
-      { ids: [7], fit: true, maxS: .65, gap: 6 },
-      { box: 'tabs', pos: { l: 16, w: 109, h: 40, f: 13, gapx: 8 }, gap: 14 },
+      { ids: [4, 5], s: .8, y: 26 },
+      { ids: [6], fit: true, maxS: .55, gap: G_TAG - 4 },
+      { ids: [7], fit: true, maxS: .65, gap: 8 },
+      { box: 'tabs', pos: { l: 16, w: 109, h: 40, f: 13, gapx: 8 }, gap: G_BLK - 6 },
       { fn: y0 => {
-        const blocks = [], A = 84, B = 72, C = 88, gap = 30;
-        const yA = y0, yB = yA + A + gap, yC = yB + B + gap;
-        blocks.push({ box: 'cardA', pos: { l: CARD_X, w: CARD_W, h: A }, y: yA, free: true });
-        blocks.push({ box: 'cardB', pos: { l: CARD_X, w: CARD_W, h: B }, y: yB, free: true });
-        blocks.push({ box: 'cardC', pos: { l: CARD_X, w: CARD_W, h: C }, y: yC, free: true });
-        // 카드 A: 월급 입력
-        blocks.push({ ids: [16], s: .36, anchor: 'left', x: 30, y: yA + (A - hOf(d, [16], .36)) / 2, free: true });
-        blocks.push({ ids: [17], s: .85, anchor: 'left', x: 74, y: yA + (A - hOf(d, [17], .85)) / 2, free: true });
-        blocks.push({ box: 'salary', pos: { l: 168, w: 183, h: 56, f: 22 }, y: yA + (A - 56) / 2, free: true });
-        // 카드 B: N잡메이트 입금
-        blocks.push({ ids: [28], s: .4, anchor: 'left', x: 28, y: yB + (B - hOf(d, [28], .4)) / 2, free: true });
-        blocks.push({ ids: [29], s: .8, anchor: 'left', x: 92, y: yB + 12, free: true });
-        blocks.push({ ids: [30], s: .66, anchor: 'left', x: 92, y: yB + 12 + hOf(d, [29], .8) + 6, free: true });
-        // 카드 C: 이번 달 입금 합계
-        blocks.push({ ids: [34], s: .36, anchor: 'left', x: 30, y: yC + (C - hOf(d, [34], .36)) / 2, free: true });
-        blocks.push({ ids: [35], s: .8, anchor: 'left', x: 92, y: yC + 12, free: true });
-        blocks.push({ ids: [36], s: .66, anchor: 'left', x: 92, y: yC + 12 + hOf(d, [35], .8) + 6, free: true });
-        // + , = 원
-        const cy = (y, h) => y + h + (gap - 26) / 2;
-        blocks.push({ ids: [25, 26], s: .45, y: cy(yA, A), free: true });
-        blocks.push({ ids: [31, 32], s: .45, y: cy(yB, B), free: true });
-        return { blocks, end: yC + C };
-      }, gap: 18 },
-      { box: 'bub', pos: { l: 38, w: 299, h: 40, f: 15 }, gap: 26 },
-      { cta: 'cta', gap: 24 },
+        const iconCy = 32, labelCy = 66, numCy = 102;                   // 세 칸의 같은 줄은 같은 높이에
+        const blocks = [];
+        lefts.forEach((l, i) => blocks.push({ box: ['cardA', 'cardB', 'cardC'][i], pos: { l, w: CW, h: CH }, y: y0, free: true }));
+        blocks.push(at([16], .34, cx[0], iconCy, y0), at([17], .72, cx[0], labelCy, y0));
+        blocks.push({ box: 'salary', pos: { l: cx[0] - 44, w: 88, h: 36, f: 15 }, y: y0 + numCy - 18, free: true });
+        blocks.push(at([28], .32, cx[1], iconCy, y0), at([29], .56, cx[1], labelCy, y0), at([30], .36, cx[1], numCy, y0));
+        blocks.push(at([34], .34, cx[2], iconCy, y0), at([35], .58, cx[2], labelCy, y0), at([36], .38, cx[2], numCy, y0));
+        blocks.push(at([25, 26], .4, (lefts[0] + CW + lefts[1]) / 2, CH / 2, y0), at([31, 32], .4, (lefts[1] + CW + lefts[2]) / 2, CH / 2, y0));
+        return { blocks, end: y0 + CH };
+      }, gap: G_BLK - 4 },
+      { box: 'bub', pos: { l: 38, w: 299, h: 40, f: 15 }, gap: G_BLK + 2 },
+      { cta: 'cta', gap: G_BLK, f: 20 },
     ],
   };
 };

@@ -179,7 +179,7 @@ for (const [id, dirName] of PAGES) {
   const ov = (OV.P[id] ? OV.P[id](data) : null) || {};
   OV.snap(data, id);
   OV.extendBg(data);
-  const ml = MOB.M[id] ? MOB.layout(data, MOB.M[id](data), ov.extraBoxes) : null;       // 모바일 배치
+  const ml = MOB.M[id] ? MOB.layout(data, MOB.M[id](data), ov.extraBoxes, id) : null;       // 모바일 배치
   const mvars = k => { const v = ml && ml.vars[k]; return v ? `--ox:${f2(v.ox)}px;--oy:${f2(v.oy)}px;--mx:${f2(v.mx)}px;--my:${f2(v.my)}px;--msx:${f2(v.sx)};--msy:${f2(v.sy)};` : ''; };
   const bgvars = L => (ml && !ml.vars[L.id] && (L.right - L.left) >= 1270) ? `--ox:0px;--oy:0px;--mx:-452.5px;--my:0px;--msx:1;--msy:${f2(ml.h / data.height)};` : '';
   const ovAnim = ov.anim || {}, ovAttrs = ov.attrs || {}, extras = ov.extras || [];
@@ -231,6 +231,7 @@ for (const [id, dirName] of PAGES) {
   }
   fs.mkdirSync(path.join(ROOT, 'tools', '_final'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'tools', '_final', id + '.json'), JSON.stringify({ height: data.height, layers: data.layers.map(l => ({ id: l.id, type: l.type, name: l.name, left: l.left, top: l.top, right: l.right, bottom: l.bottom, text: l.text ? { t: l.text.text, tf: l.text.transform, just: (l.text.paragraphStyle || {}).justification, sz: l.text.style.fontSize, col: l.text.style.fillColor } : undefined })) }));
+  if (ml) fs.writeFileSync(path.join(ROOT, 'tools', '_final', 'mobile_' + id + '.json'), JSON.stringify({ h: ml.h, list: ml.list }));
   extras.filter(e => e.after === 'end').forEach(e => { body += withGroup(e) + '\n'; });
   if (ml && ml.card) body = body.replace('\n', `\n<div class="L m-only" data-n="모바일 카드"><div class="mcard" style="top:${ml.card.top}px;height:${ml.card.h}px"></div></div>\n`);
   out.push(`<section class="sec" id="${id}" data-sec="${id}"${ov.secAttr || ''} style="--w:${sec.w};--h:${sec.h};--wm:375;--hm:${ml ? ml.h : sec.h};--bg:url(assets/bg/${id}.jpg)"><div class="stage">\n${body}</div></section>`);
