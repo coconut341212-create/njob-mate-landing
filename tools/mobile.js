@@ -109,7 +109,9 @@ M.merit1 = d => ({
 
 M.merit2 = d => ({
   blocks: [
-    { ids: [2, 3, 4, 5, 6], fit: true, maxS: .57, y: PAD },
+    { ids: [2, 3], s: .9, y: PAD },                                 // 다른 특별혜택과 같은 크기: 알약 .9 / 소제목 .67 / 제목 .57
+    { ids: [4], fit: true, maxS: .67, gap: G_TAG },
+    { ids: [5, 6], fit: true, maxS: .57, gap: G_SUB },
     { ids: [7, 8, 10, 11, 12, 13, 14, 15, 25, 26], s: .95, gap: G_BLK },
     { ids: [16, 17, 19, 20, 21, 22, 23, 24, 27, 28], s: .95, gap: G_BLK },
     { cta: 'cta', gap: G_BLK + 4 },

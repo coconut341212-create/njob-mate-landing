@@ -170,6 +170,9 @@ main{display:block;width:100%}
   .L{transform-origin:var(--ox,0px) var(--oy,0px);transform:translate(var(--mx,0px),var(--my,0px)) scale(var(--msx,1),var(--msy,1))}
   .L[data-mh],.pc-only,.hit{display:none}
   .m-only{display:block}
+  /* 폰 성능: 큰 번짐 그림자와 끝없이 도는 효과는 스크롤할 때 깜빡임의 원인이라 끈다 */
+  .L svg.sh,.L .tw,.L .im{filter:none!important}
+  .float>.im,[data-n*="장식 원"]>.im,.bub-dot{animation:none!important}
   .cta[style*="--cl"],.ctab[style*="--cl"],.bub[style*="--cl"],.salary[style*="--cl"]{left:var(--cl)!important;top:var(--ct)!important;width:var(--cw)!important;height:var(--ch)!important;font-size:var(--cf)!important}
   .ctab[style*="--cl"]{border-radius:16px;white-space:nowrap;padding:0 4px}
   .salary[style*="--cl"]{background:#fff;border:2px solid #0830E8;border-radius:16px;padding:0 40px 0 8px;box-shadow:0 6px 16px rgba(8,48,232,.12)}
