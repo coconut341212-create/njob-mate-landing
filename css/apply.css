@@ -1,0 +1,131 @@
+/* ================= 신청 화면 (CTA를 누르면 열리는 전체 화면) ================= */
+:root{--ap-blue:#0830E8;--ap-ink:#0A1B4D;--ap-text:#1C2333;--ap-gray:#7A879E;--ap-line:#E3E8F2;--ap-soft:#EEF3FF}
+html.apply-open,html.apply-open body{overflow:hidden}
+.apply{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;background:#fff;color:var(--ap-text);font-family:'S-CoreDream-5Medium',sans-serif;-webkit-font-smoothing:antialiased}
+.apply[hidden]{display:none}
+.apply.open{display:flex;animation:ap-fade .28s ease both}
+@keyframes ap-fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* 상단 바 */
+.ap-top{flex:none;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 10px;border-bottom:1px solid var(--ap-line)}
+.ap-top .ttl{flex:1;padding-left:4px;font-family:'S-CoreDream-7ExtraBold',sans-serif;font-size:16px;letter-spacing:-.02em;color:var(--ap-ink)}
+.ap-icon{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;cursor:pointer;color:var(--ap-ink);transition:background .2s}
+.ap-icon:hover{background:#F2F5FB}
+.ap-icon:focus-visible{outline:3px solid var(--ap-blue);outline-offset:-3px}
+.ap-icon svg{width:22px;height:22px}
+
+.ap-body{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.ap-wrap{width:min(100%,456px);margin:0 auto;padding:26px 24px 48px}
+
+/* 진행 막대 */
+.ap-bar{height:8px;border-radius:999px;background:#EEF1F7;overflow:hidden}
+.ap-bar i{display:block;height:100%;width:20%;border-radius:inherit;background:linear-gradient(90deg,#2B52F0,var(--ap-blue));transition:width .5s cubic-bezier(.3,.7,.2,1)}
+.ap-count{margin-top:8px;text-align:right;font-family:'S-CoreDream-6Bold',sans-serif;font-size:13px;color:var(--ap-gray)}
+
+/* 단계 전환 */
+.ap-step{animation:ap-in-r .4s cubic-bezier(.2,.8,.2,1) both}
+.ap-step.back{animation-name:ap-in-l}
+@keyframes ap-in-r{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes ap-in-l{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+.ap-q{margin:30px 0 24px;font-family:'S-CoreDream-7ExtraBold',sans-serif;font-size:24px;line-height:1.4;letter-spacing:-.03em;color:var(--ap-ink);word-break:keep-all}
+.ap-q em{font-style:normal;color:var(--ap-blue)}
+.ap-q:focus{outline:none}
+
+/* 선택 칸 (한 줄에 하나) */
+.ap-list{display:flex;flex-direction:column;gap:12px}
+.ap-opt{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:0 20px;border:1.5px solid var(--ap-line);border-radius:18px;background:#fff;cursor:pointer;
+  font-family:'S-CoreDream-7ExtraBold',sans-serif;font-size:18px;letter-spacing:-.02em;color:var(--ap-text);transition:border-color .2s,background .2s,transform .15s,box-shadow .2s}
+.ap-opt:hover{border-color:#9DB2FF;background:#F7F9FF}
+.ap-opt:active{transform:scale(.98)}
+.ap-opt:focus-visible{outline:3px solid rgba(8,48,232,.35);outline-offset:2px}
+.ap-opt .ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;font-size:26px;line-height:1}
+.ap-opt .tx{flex:1;line-height:1.25}
+.ap-opt .tx small{display:block;margin-top:3px;font-family:'S-CoreDream-4Regular',sans-serif;font-size:13px;color:var(--ap-gray)}
+.ap-opt .rd{flex:none;position:relative;width:24px;height:24px;border:2px solid #C9D3E8;border-radius:50%;transition:border-color .2s}
+.ap-opt .rd::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--ap-blue);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.5,.4,1)}
+.ap-opt.on{border-color:var(--ap-blue);background:var(--ap-soft);box-shadow:0 6px 18px rgba(8,48,232,.12)}
+.ap-opt.on .rd{border-color:var(--ap-blue)}
+.ap-opt.on .rd::after{transform:scale(1)}
+
+/* 드롭다운 */
+.ap-sel{position:relative;display:block;margin-bottom:12px}
+.ap-sel select{appearance:none;-webkit-appearance:none;width:100%;height:60px;padding:0 48px 0 20px;border:1.5px solid var(--ap-line);border-radius:16px;background:#fff;
+  font-family:'S-CoreDream-5Medium',sans-serif;font-size:17px;color:var(--ap-text);cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.ap-sel select:focus{outline:none;border-color:var(--ap-blue);box-shadow:0 0 0 4px rgba(8,48,232,.12)}
+.ap-sel select:disabled{background:#F6F8FC;color:#A9B3C7;cursor:not-allowed}
+.ap-sel::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;margin-top:-7px;border-right:2px solid #5B6B85;border-bottom:2px solid #5B6B85;transform:rotate(45deg);pointer-events:none}
+
+/* 버튼 — 글자는 항상 정중앙 */
+.ap-btn{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:60px;margin-top:20px;border-radius:16px;
+  background:linear-gradient(135deg,#1F4AF0,var(--ap-blue));color:#fff;text-align:center;cursor:pointer;font-family:'S-CoreDream-7ExtraBold',sans-serif;font-size:18px;letter-spacing:-.02em;
+  transition:transform .15s,box-shadow .25s,filter .25s,background .25s}
+.ap-btn:hover{filter:brightness(1.08);box-shadow:0 12px 28px rgba(8,48,232,.3)}
+.ap-btn:active{transform:scale(.975)}
+.ap-btn:focus-visible{outline:3px solid rgba(8,48,232,.4);outline-offset:3px}
+.ap-btn[disabled]{background:#BDBDBD;box-shadow:none;filter:none;cursor:not-allowed;transform:none}
+.ap-btn svg{width:20px;height:20px}
+
+/* 입력칸 */
+.ap-field{margin-top:22px}
+.ap-field label{display:block;margin-bottom:10px;font-family:'S-CoreDream-7ExtraBold',sans-serif;font-size:15px;color:var(--ap-text)}
+.ap-field input{display:block;width:100%;height:58px;padding:0 20px;border:1.5px solid var(--ap-line);border-radius:16px;font-family:'S-CoreDream-5Medium',sans-serif;font-size:17px;color:var(--ap-text);background:#fff;transition:border-color .2s,box-shadow .2s}
+.ap-field input::placeholder{color:#B5BFD1}
+.ap-field input:focus{outline:none;border-color:var(--ap-blue);box-shadow:0 0 0 4px rgba(8,48,232,.12)}
+.ap-field .err{margin-top:8px;font-size:13px;color:#E2483D}
+
+/* 입금 박스 */
+.ap-pay{display:flex;align-items:center;gap:18px;margin:6px 0 0;padding:22px 24px;border:1.5px solid var(--ap-line);border-radius:22px;background:#fff;box-shadow:0 10px 28px rgba(40,70,140,.08)}
+.ap-pay .lg{flex:none;display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#2B52F0,var(--ap-blue));color:#fff;font-family:'S-CoreDream-8Heavy',sans-serif;font-size:28px;line-height:1}
+.ap-pay .lb{font-family:'S-CoreDream-5Medium',sans-serif;font-size:15px;color:#5B6B85}
+.ap-pay .am{margin-top:2px;font-family:'S-CoreDream-8Heavy',sans-serif;font-size:32px;letter-spacing:-.03em;color:var(--ap-ink);font-variant-numeric:tabular-nums}
+.ap-note{margin-top:16px;font-size:12.5px;line-height:1.75;color:var(--ap-gray);word-break:keep-all}
+.ap-chip{display:inline-block;margin-left:4px;padding:0 7px;border:1px dashed #8A9BB8;border-radius:6px;background:#F4F6FA;font-size:11.5px;line-height:18px;color:#5B6B85;vertical-align:1px}
+
+/* 동의 */
+.ap-consent{margin-top:28px;border:1.5px solid var(--ap-line);border-radius:20px;overflow:hidden}
+.ap-cs{padding:18px 18px 16px;border-top:1px solid var(--ap-line)}
+.ap-cs:first-child{border-top:0}
+.ap-cs h3{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;font-family:'S-CoreDream-7ExtraBold',sans-serif;font-size:14.5px;letter-spacing:-.02em;color:var(--ap-text)}
+.ap-cs h3 b{color:#E2483D;font-weight:inherit}
+.ap-cs h3 span.opt{color:var(--ap-gray)}
+.ap-tg{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;cursor:pointer;color:#5B6B85;font-size:20px;line-height:1;transition:background .2s,transform .3s}
+.ap-tg:hover{background:#F2F5FB}
+.ap-cs.open .ap-tg{transform:rotate(45deg)}
+.ap-cs .doc{display:none;margin:12px 0 0;padding:14px 14px;max-height:150px;overflow:auto;border-radius:12px;background:#F6F8FC;font-size:12.5px;line-height:1.7;color:#5B6B85;word-break:keep-all}
+.ap-cs.open .doc{display:block}
+.ap-cs .doc p+p{margin-top:8px}
+.ap-ask{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:13px;color:var(--ap-text)}
+.ap-yn{display:flex;gap:8px;flex:none}
+.ap-yn button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:72px;height:38px;padding:0 12px;border:1.5px solid var(--ap-line);border-radius:10px;cursor:pointer;
+  font-family:'S-CoreDream-6Bold',sans-serif;font-size:13.5px;color:#7A879E;text-align:center;transition:all .2s}
+.ap-yn button:hover{border-color:#9DB2FF}
+.ap-yn button.on{border-color:var(--ap-blue);background:var(--ap-soft);color:var(--ap-blue)}
+.ap-yn button.on.no{border-color:#C9D3E8;background:#F2F5FB;color:#5B6B85}
+.ap-yn button:focus-visible{outline:3px solid rgba(8,48,232,.35);outline-offset:2px}
+
+/* 접수 완료 */
+.ap-done{text-align:center}
+.ap-done .ck{display:inline-flex;align-items:center;justify-content:center;width:76px;height:76px;margin-top:22px;border-radius:50%;background:var(--ap-soft);color:var(--ap-blue)}
+.ap-done .ck svg{width:36px;height:36px;stroke-dasharray:40;stroke-dashoffset:40;animation:ap-draw .6s .25s ease forwards}
+@keyframes ap-draw{to{stroke-dashoffset:0}}
+.ap-done .ap-q{margin:22px 0 10px}
+.ap-done .sub{margin:0 0 26px;font-size:15px;line-height:1.7;color:#5B6B85;word-break:keep-all}
+.ap-done .ap-pay{text-align:left;animation:ap-rise .6s .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ap-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){.apply.open,.ap-step,.ap-done .ap-pay{animation:none}.ap-bar i,.ap-opt,.ap-opt .rd::after{transition:none}.ap-done .ck svg{animation:none;stroke-dashoffset:0}}
+
+/* ---- 글자 세로 보정: 한글은 줄 상자 중심보다 위쪽에 그려져서, 도형 안에서 정중앙으로 보이도록 내려준다 ---- */
+.ap-opt .tx{position:relative;top:.19em}
+.ap-btn span{position:relative;top:.15em}
+.ap-top .ttl{position:relative;top:.19em}
+.ap-yn button{padding-top:.38em}
+.ap-sel select,.ap-field input{padding-top:.38em}
+
+/* ---- 신청 완료하기: 비활성처럼 보이지만 눌러서 빠진 항목을 안내받을 수 있다 ---- */
+.ap-btn.off{background:#BDBDBD;box-shadow:none;filter:none;transform:none}
+.ap-btn.off:hover{filter:none;box-shadow:none}
+.ap-need{min-height:20px;margin-top:12px;text-align:center;font-size:13px;color:#E2483D;word-break:keep-all}
+.ap-shake{animation:ap-shake .45s ease}
+@keyframes ap-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.ap-cs.ap-shake,.ap-field input.ap-shake{box-shadow:0 0 0 4px rgba(226,72,61,.22)}

@@ -1,0 +1,7 @@
+# 설치된 도구와 중간 산출물은 올리지 않는다
+tools/node_modules/
+tools/_cmp/
+tools/_final/
+tools/_*.png
+__pycache__/
+.DS_Store
