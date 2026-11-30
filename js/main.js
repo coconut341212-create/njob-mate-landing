@@ -20,7 +20,16 @@
     });
   }
   window.njFit = fit;
-  fit(); window.addEventListener('resize', fit);
+  fit();
+  var lastW = window.innerWidth;                                   // 폰에서 주소창이 들어갔다 나올 때(높이만 변함)는 다시 계산하지 않는다
+  window.addEventListener('resize', function () {
+    if (isMobile() && window.innerWidth === lastW) return;
+    lastW = window.innerWidth; fit();
+  });
+  if ('IntersectionObserver' in window && !staticMode) {           // 화면 밖 구역의 계속 움직이는 효과는 멈춰서 폰이 덜 버벅이게
+    var vis = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('off', !e.isIntersecting); }); }, { rootMargin: '120px 0px' });
+    secs.forEach(function (s) { vis.observe(s); });
+  }
   var jump = location.search.match(/[?&]jump=(\w+)/);            // 확인용: ?jump=steps 처럼 특정 구역으로 바로 이동
   if (jump && document.getElementById(jump[1])) { root.style.scrollBehavior = 'auto'; document.getElementById(jump[1]).scrollIntoView(); }
   var $ = function (sel, ctx) { return (ctx || document).querySelector(sel); };

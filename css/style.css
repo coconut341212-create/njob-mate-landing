@@ -44,6 +44,8 @@ main{display:block;width:100%}
   .float>.im,[data-n$="CTA 버튼"] .sh,[data-n*="장식 원"]>.im{animation:none!important}
 }
 
+.sec.off *{animation-play-state:paused!important}
+.sec{contain:layout paint}
 /* 검증용 정적 모드 (?static) */
 .static *{transition:none!important;animation:none!important}
 
