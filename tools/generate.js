@@ -260,3 +260,4 @@ fs.writeFileSync(path.join(ROOT, 'css', 'fonts.css'), fontCss + '\n');
 fs.writeFileSync(path.join(ROOT, 'tools', '_final', 'ext.json'), JSON.stringify(EXT));
 console.log('fonts used:', [...meta.fonts].join(', '), '| 확장 배경 이미지', EXT.length);
 console.log('sections', out.length, 'html KB', Math.round(fs.statSync(path.join(ROOT, 'index.html')).size / 1024));
+require('child_process').execFileSync('python3', [path.join(ROOT, 'tools', 'make_mobile_bg.py')], { stdio: 'inherit' });   // 폰용 작은 배경 그림
