@@ -77,9 +77,9 @@ M.hero = d => ({
     { ids: [4, 6], s: .5, anchor: 'right', x: 392, y: 232, free: true },
     { ids: [46, 47], s: .85, y: 156, free: true },                  // 출퇴근 없이, 도형만 220만원 쪽으로 더 내림 (220만원 위치는 그대로)
     { ids: [48, 49, 7, 50], fit: true, maxS: .56, y: 190, name: 'money' },
-    { ids: [8], fit: true, maxS: .7, gap: G_TAG },
-    { ids: [9], s: .8, gap: 8 },
-    { cta: 'cta', gap: G_BLK, f: 20 },
+    { ids: [8], fit: true, maxS: .7, gap: -6 },                      // 본업은 그대로… 문구, 안내문, CTA, 폰을 위로 올림
+    { ids: [9], s: .8, gap: 6 },
+    { cta: 'cta', gap: G_BLK - 6, f: 20 },
     { ids: [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32], s: .62, gap: G_BLK + 8, name: 'phone' },
   ],
   post(res) {                                                       // 말풍선은 폰 양옆(시계 높이)에 걸치게
