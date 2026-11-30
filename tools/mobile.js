@@ -164,9 +164,10 @@ M.merit4 = d => {
 // 예상 수입 계산기: 한 줄에 3칸을 넣으면 숫자가 도형에 닿으므로 2줄로 쌓는다
 //   1줄: 내 월급 + N잡메이트 입금 / 2줄: 이번 달 입금 합계(가로 전체)
 M.calc = d => {
-  const X0 = 16, FULL = 343, PLUS = 27, CW = (FULL - PLUS) / 2, CH = 124, EQ = 30;
+  const X0 = 16, FULL = 343, PLUS = 27, CW = (FULL - PLUS) / 2, EQ = 28;
+  const R1 = { ch: 112, icon: 24, label: 48, num: 80 };                 // 위 줄: 라벨과 숫자 사이를 좁게
+  const R2 = { ch: 118, icon: 26, label: 52, num: 88 };                 // 아래 줄(합계): 글자를 키운 만큼 조금 넉넉히
   const lefts = [X0, X0 + CW + PLUS], cx = lefts.map(l => l + CW / 2), cxFull = X0 + FULL / 2;
-  const iconCy = 26, labelCy = 54, numCy = 92;                          // 세 칸의 같은 줄은 같은 높이에
   const at = (ids, s, x, cy, y0) => ({ ids, s, anchor: 'center', x, y: y0 + cy - hOf(d, ids, s) / 2, free: true });
   return {
     hide: [2, 3, 14, 15, 18, 19, 27, 33],
@@ -175,20 +176,20 @@ M.calc = d => {
       { ids: [4, 5], s: .8, y: 26 },
       { ids: [6], fit: true, maxS: .55, gap: G_TAG - 4 },
       { ids: [7], fit: true, maxS: .65, gap: 8 },
-      { box: 'tabs', pos: { l: 16, w: 109, h: 40, f: 13, gapx: 8 }, gap: G_BLK - 6 },
+      { box: 'tabs', pos: { l: 16, w: 109, h: 40, f: 13, gapx: 8 }, gap: G_BLK - 4 },
       { fn: y0 => {
-        const y1 = y0 + CH + EQ, blocks = [];
-        blocks.push({ box: 'cardA', pos: { l: lefts[0], w: CW, h: CH }, y: y0, free: true });
-        blocks.push({ box: 'cardB', pos: { l: lefts[1], w: CW, h: CH }, y: y0, free: true });
-        blocks.push({ box: 'cardC', pos: { l: X0, w: FULL, h: CH }, y: y1, free: true });
-        blocks.push(at([16], .34, cx[0], iconCy, y0), at([17], .72, cx[0], labelCy, y0));
-        blocks.push({ box: 'salary', pos: { l: cx[0] - (CW - 24) / 2, w: CW - 24, h: 38, f: 18 }, y: y0 + numCy - 19, free: true });
-        blocks.push(at([28], .32, cx[1], iconCy, y0), at([29], .56, cx[1], labelCy, y0), at([30], .46, cx[1], numCy, y0));
-        blocks.push(at([34], .34, cxFull, iconCy, y1), at([35], .58, cxFull, labelCy, y1), at([36], .56, cxFull, numCy, y1));
-        blocks.push(at([25, 26], .4, (lefts[0] + CW + lefts[1]) / 2, CH / 2, y0), at([31, 32], .4, cxFull, CH + EQ / 2, y0));
-        return { blocks, end: y1 + CH };
-      }, gap: G_BLK - 4 },
-      { box: 'bub', pos: { l: 38, w: 299, h: 40, f: 15 }, gap: G_BLK + 2 },
+        const y1 = y0 + R1.ch + EQ, blocks = [];
+        blocks.push({ box: 'cardA', pos: { l: lefts[0], w: CW, h: R1.ch }, y: y0, free: true });
+        blocks.push({ box: 'cardB', pos: { l: lefts[1], w: CW, h: R1.ch }, y: y0, free: true });
+        blocks.push({ box: 'cardC', pos: { l: X0, w: FULL, h: R2.ch }, y: y1, free: true });
+        blocks.push(at([16], .34, cx[0], R1.icon, y0), at([17], .72, cx[0], R1.label, y0));
+        blocks.push({ box: 'salary', pos: { l: cx[0] - (CW - 24) / 2, w: CW - 24, h: 34, f: 18 }, y: y0 + R1.num - 17, free: true });
+        blocks.push(at([28], .32, cx[1], R1.icon, y0), at([29], .56, cx[1], R1.label, y0), at([30], .46, cx[1], R1.num, y0));
+        blocks.push(at([34], .36, cxFull, R2.icon, y1), at([35], .86, cxFull, R2.label, y1), at([36], .62, cxFull, R2.num, y1));
+        blocks.push(at([25, 26], .4, (lefts[0] + CW + lefts[1]) / 2, R1.ch / 2, y0), at([31, 32], .4, cxFull, R1.ch + EQ / 2, y0));
+        return { blocks, end: y1 + R2.ch };
+      }, gap: G_BLK },
+      { box: 'bub', pos: { l: 38, w: 299, h: 40, f: 15 }, gap: G_BLK },
       { cta: 'cta', gap: G_BLK, f: 20 },
     ],
   };
