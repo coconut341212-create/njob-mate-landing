@@ -183,7 +183,19 @@ for (const [id, dirName] of PAGES) {
   const mvars = k => { const v = ml && ml.vars[k]; return v ? `--ox:${f2(v.ox)}px;--oy:${f2(v.oy)}px;--mx:${f2(v.mx)}px;--my:${f2(v.my)}px;--msx:${f2(v.sx)};--msy:${f2(v.sy)};` : ''; };
   const bgvars = L => (ml && !ml.vars[L.id] && (L.right - L.left) >= 1270) ? `--ox:0px;--oy:0px;--mx:-452.5px;--my:0px;--msx:1;--msy:${f2(ml.h / data.height)};` : '';
   const ovAnim = ov.anim || {}, ovAttrs = ov.attrs || {}, extras = ov.extras || [];
-  const after = {}; extras.filter(e => e.after !== 'end').forEach(e => { (after[e.after] = after[e.after] || []).push(e.html); });
+  // 모바일: 직접 만든 요소(CTA, 탭, 입력칸 등)의 위치 표시를 채워 넣는다
+  const fillTokens = h => h.replace(/%%box:(\w+)(?::(\d+))?%%/g, (m, name, idx) => {
+    const b = ml && ml.box[name]; if (!b) return '';
+    const l = b.gapx != null && idx != null ? b.l + (+idx) * (b.w + b.gapx) : b.l;
+    return `--cl:${f2(l)}px;--ct:${f2(b.t)}px;--cw:${f2(b.w)}px;--ch:${f2(b.h)}px;${b.f != null ? `--cf:${f2(b.f)}px;` : ''}`;
+  });
+  const withGroup = e => {
+    let h = fillTokens(e.html);
+    const v = e.xid && mvars(e.xid);
+    if (v) h = /^<div class="L[^>]*style="/.test(h) ? h.replace(/^(<div class="L[^>]*style=")/, `$1${v}`) : h.replace(/^<div class="L([^"]*)"/, `<div class="L$1" style="${v}"`);
+    return h;
+  };
+  const after = {}; extras.filter(e => e.after !== 'end').forEach(e => { (after[e.after] = after[e.after] || []).push(withGroup(e)); });
   const sec = { w: data.width, h: data.height }, ctx = { n: 0 };
   const strip = (name, top) => `<div class="L" data-n="이음 배경"><img class="im bl" src="assets/blend/${name}.png" alt="" style="left:-1400px;top:${top}px;width:4080px;height:140px" draggable="false"></div>\n`;
   let body = '';
@@ -219,18 +231,6 @@ for (const [id, dirName] of PAGES) {
   }
   fs.mkdirSync(path.join(ROOT, 'tools', '_final'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'tools', '_final', id + '.json'), JSON.stringify({ height: data.height, layers: data.layers.map(l => ({ id: l.id, type: l.type, name: l.name, left: l.left, top: l.top, right: l.right, bottom: l.bottom, text: l.text ? { t: l.text.text, tf: l.text.transform, just: (l.text.paragraphStyle || {}).justification, sz: l.text.style.fontSize, col: l.text.style.fillColor } : undefined })) }));
-  // 모바일: 직접 만든 요소(CTA, 탭, 입력칸 등)의 위치 표시를 채워 넣는다
-  const fillTokens = h => h.replace(/%%box:(\w+)(?::(\d+))?%%/g, (m, name, idx) => {
-    const b = ml && ml.box[name]; if (!b) return '';
-    const l = b.gapx != null && idx != null ? b.l + (+idx) * (b.w + b.gapx) : b.l;
-    return `--cl:${f2(l)}px;--ct:${f2(b.t)}px;--cw:${f2(b.w)}px;--ch:${f2(b.h)}px;--cf:${f2(b.f)}px;`;
-  });
-  const withGroup = e => {
-    let h = fillTokens(e.html);
-    const v = e.xid && mvars(e.xid);
-    if (v) h = /^<div class="L[^>]*style="/.test(h) ? h.replace(/^(<div class="L[^>]*style=")/, `$1${v}`) : h.replace(/^<div class="L([^"]*)"/, `<div class="L$1" style="${v}"`);
-    return h;
-  };
   extras.filter(e => e.after === 'end').forEach(e => { body += withGroup(e) + '\n'; });
   if (ml && ml.card) body = body.replace('\n', `\n<div class="L m-only" data-n="모바일 카드"><div class="mcard" style="top:${ml.card.top}px;height:${ml.card.h}px"></div></div>\n`);
   out.push(`<section class="sec" id="${id}" data-sec="${id}"${ov.secAttr || ''} style="--w:${sec.w};--h:${sec.h};--wm:375;--hm:${ml ? ml.h : sec.h};--bg:url(assets/bg/${id}.jpg)"><div class="stage">\n${body}</div></section>`);

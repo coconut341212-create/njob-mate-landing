@@ -168,8 +168,16 @@ main{display:block;width:100%}
   .L{transform-origin:var(--ox,0px) var(--oy,0px);transform:translate(var(--mx,0px),var(--my,0px)) scale(var(--msx,1),var(--msy,1))}
   .L[data-mh],.pc-only,.hit{display:none}
   .m-only{display:block}
-  .cta[style*="--cl"],.ctab[style*="--cl"],.bub[style*="--cl"]{left:var(--cl)!important;top:var(--ct)!important;width:var(--cw)!important;height:var(--ch)!important;font-size:var(--cf)!important}
+  .cta[style*="--cl"],.ctab[style*="--cl"],.bub[style*="--cl"],.salary[style*="--cl"]{left:var(--cl)!important;top:var(--ct)!important;width:var(--cw)!important;height:var(--ch)!important;font-size:var(--cf)!important}
   .ctab[style*="--cl"]{border-radius:16px;white-space:nowrap;padding:0 4px}
+  .salary[style*="--cl"]{background:#fff;border:2px solid #0830E8;border-radius:16px;padding:0 40px 0 8px;box-shadow:0 6px 16px rgba(8,48,232,.12)}
+  .salary[style*="--cl"] input,.salary[style*="--cl"] .ghost{font-size:var(--cf)}
+  .salary[style*="--cl"] .won{font-size:15px}
+  .salary[style*="--cl"] .pen{right:8px;width:26px;height:26px;margin-top:-13px}
+  .mc{position:absolute;left:var(--cl);top:var(--ct);width:var(--cw);height:var(--ch);border-radius:20px}
+  .mc.a{background:#fff;border:1.5px solid #DCE6F7;box-shadow:0 8px 22px rgba(40,70,140,.08)}
+  .mc.b{background:linear-gradient(135deg,#2B52F0,#0830E8);box-shadow:0 12px 26px rgba(8,48,232,.28)}
+  .mc.c{background:#fff;border:2px solid #0830E8;box-shadow:0 10px 24px rgba(8,48,232,.14)}
   .bub[style*="--cl"]{border-radius:24px}
   .cta{gap:0}
   .cta-ar{right:12px}

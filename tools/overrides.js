@@ -184,9 +184,10 @@ P.calc = (d) => {
     + [['worker', '직장인', 209, 1], ['home', '주부·육아', 505, 0], ['free', '자영업·프리랜서', 801, 0]].map(([k, t, x, on]) =>
       `<button type="button" class="ctab${on ? ' on' : ''}" data-p="${k}" style="left:${x}px;top:227px;width:280px;height:62px;%%box:tabs:${on ? 0 : x === 505 ? 1 : 2}%%">${t}</button>`).join('') + '</div>' });
   drop(d, [20, 21, 22, 23, 24]);                          // 월급 숫자·커서·원·연필 → 입력칸
-  extras.push({ after: 'end', xid: 'salary', html: '<div class="L calc-ui" data-a="up" style="--d:0.35s;" data-n="월급 입력"><label class="salary" style="left:109px;top:512px;width:261px;height:87px">'
+  extras.push({ after: 'end', html: '<div class="L calc-ui" data-a="up" style="--d:0.35s;" data-n="월급 입력"><label class="salary" style="left:109px;top:512px;width:261px;height:87px;%%box:salary%%">'
     + '<span class="grp"><input id="salary" type="text" inputmode="numeric" autocomplete="off" maxlength="9" value="1,980,000" aria-label="월급 입력"><span class="won">원</span></span>'
     + '<span class="ghost" aria-hidden="true">1,980,000</span><span class="pen" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></label></div>' });
+  extras.push({ after: 1, html: '<div class="L m-only" data-n="모바일 카드"><div class="mc a" style="%%box:cardA%%"></div><div class="mc b" style="%%box:cardB%%"></div><div class="mc c" style="%%box:cardC%%"></div></div>' });
   drop(d, [37, 38, 39]);                                  // 옛 말풍선 → 새 말풍선
   extras.push({ after: 'end', html: '<div class="L" data-a="up" style="--d:0.5s;" data-n="말풍선"><div class="bub" style="left:470px;top:684px;width:340px;height:56px;%%box:bub%%">'
     + '<span class="bub-t">월급은 그대로, 입금은 하나 더</span><i class="bub-tail"></i><i class="bub-dot d1"></i><i class="bub-dot d2"></i></div></div>' });
