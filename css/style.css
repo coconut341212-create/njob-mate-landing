@@ -172,6 +172,8 @@ main{display:block;width:100%}
   .m-only{display:block}
   /* 폰 성능: 큰 번짐 그림자와 끝없이 도는 효과는 스크롤할 때 깜빡임의 원인이라 끈다 */
   .L svg.sh,.L .tw,.L .im{filter:none!important}
+  .js .L[data-a],.js .L[data-a]>*{opacity:var(--o,1)!important;translate:none!important;scale:none!important;transition:none!important}
+  .bub,[data-play]>.sh,[data-pulse]>.sh{animation:none!important}
   .float>.im,[data-n*="장식 원"]>.im,.bub-dot{animation:none!important}
   .cta[style*="--cl"],.ctab[style*="--cl"],.bub[style*="--cl"],.salary[style*="--cl"]{left:var(--cl)!important;top:var(--ct)!important;width:var(--cw)!important;height:var(--ch)!important;font-size:var(--cf)!important}
   .ctab[style*="--cl"]{border-radius:16px;white-space:nowrap;padding:0 4px}
