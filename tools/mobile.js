@@ -165,7 +165,7 @@ M.merit4 = d => {
 //   1줄: 내 월급 + N잡메이트 입금 / 2줄: 이번 달 입금 합계(가로 전체)
 M.calc = d => {
   const X0 = 16, FULL = 343, PLUS = 27, CW = (FULL - PLUS) / 2, EQ = 28;
-  const R1 = { ch: 112, icon: 24, label: 48, num: 80 };                 // 위 줄: 라벨과 숫자 사이를 좁게
+  const R1 = { ch: 116, icon: 30, label: 59, num: 89 };                 // 위 줄: 라벨과 숫자 사이를 좁게
   const R2 = { ch: 118, icon: 26, label: 52, num: 88 };                 // 아래 줄(합계): 글자를 키운 만큼 조금 넉넉히
   const lefts = [X0, X0 + CW + PLUS], cx = lefts.map(l => l + CW / 2), cxFull = X0 + FULL / 2;
   const at = (ids, s, x, cy, y0) => ({ ids, s, anchor: 'center', x, y: y0 + cy - hOf(d, ids, s) / 2, free: true });
@@ -183,7 +183,7 @@ M.calc = d => {
         blocks.push({ box: 'cardB', pos: { l: lefts[1], w: CW, h: R1.ch }, y: y0, free: true });
         blocks.push({ box: 'cardC', pos: { l: X0, w: FULL, h: R2.ch }, y: y1, free: true });
         blocks.push(at([16], .34, cx[0], R1.icon, y0), at([17], .72, cx[0], R1.label, y0));
-        blocks.push({ box: 'salary', pos: { l: cx[0] - (CW - 24) / 2, w: CW - 24, h: 34, f: 18 }, y: y0 + R1.num - 17, free: true });
+        blocks.push({ box: 'salary', pos: { l: cx[0] - (CW - 24) / 2, w: CW - 24, h: 30, f: 17 }, y: y0 + R1.num - 15, free: true });
         blocks.push(at([28], .32, cx[1], R1.icon, y0), at([29], .56, cx[1], R1.label, y0), at([30], .46, cx[1], R1.num, y0));
         blocks.push(at([34], .36, cxFull, R2.icon, y1), at([35], .86, cxFull, R2.label, y1), at([36], .62, cxFull, R2.num, y1));
         blocks.push(at([25, 26], .4, (lefts[0] + CW + lefts[1]) / 2, R1.ch / 2, y0), at([31, 32], .4, cxFull, R1.ch + EQ / 2, y0));
