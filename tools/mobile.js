@@ -75,8 +75,8 @@ M.hero = d => ({
     { ids: [44, 45], s: .85, anchor: 'right', x: 359, y: 20, free: true },
     { ids: [3, 5], s: .55, anchor: 'left', x: -22, y: 74, free: true },
     { ids: [4, 6], s: .5, anchor: 'right', x: 392, y: 232, free: true },
-    { ids: [46, 47], s: .85, y: 126 },                              // 출퇴근 없이, 도형을 더 내림 (위 로고와 간격 확보)
-    { ids: [48, 49, 7, 50], fit: true, maxS: .56, gap: G_TAG + 8, name: 'money' },   // 220만원도 조금 내림
+    { ids: [46, 47], s: .85, y: 156, free: true },                  // 출퇴근 없이, 도형만 220만원 쪽으로 더 내림 (220만원 위치는 그대로)
+    { ids: [48, 49, 7, 50], fit: true, maxS: .56, y: 190, name: 'money' },
     { ids: [8], fit: true, maxS: .7, gap: G_TAG },
     { ids: [9], s: .8, gap: 8 },
     { cta: 'cta', gap: G_BLK, f: 20 },
