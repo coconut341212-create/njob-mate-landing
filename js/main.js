@@ -49,8 +49,25 @@
       }); }, { threshold: [0, th], rootMargin: '0px 0px -6% 0px' });
       io.observe(s);
     });
-    enter(secs[0]);
+    window.njFirst = function () { enter(secs[0]); };
   }
+
+  /* ---------- 처음 열릴 때: 폰트·크기가 준비되면 한 번에 보여준다 (깜빡임 방지) ---------- */
+  (function () {
+    var shown = false;
+    function reveal() {
+      if (shown) return; shown = true;
+      fit();
+      requestAnimationFrame(function () {
+        root.classList.remove('booting');
+        if (window.njFirst) setTimeout(window.njFirst, 120);       // 등장 애니메이션은 화면이 나타난 뒤에 시작
+      });
+    }
+    var FAM = ['S-CoreDream-4Regular', 'S-CoreDream-5Medium', 'S-CoreDream-6Bold', 'S-CoreDream-7ExtraBold', 'S-CoreDream-8Heavy', 'S-CoreDream-9Black'];
+    if (!document.fonts || !document.fonts.load) return reveal();
+    Promise.all(FAM.map(function (f) { return document.fonts.load('20px "' + f + '"', '가나다0123'); })).then(reveal, reveal);
+    setTimeout(reveal, 3500);                                      // 폰트가 너무 늦으면 기다리지 않는다
+  })();
 
   /* ---------- 장점3: 마우스가 한 칸을 눌러 선택한다 ---------- */
   (function () {
@@ -105,6 +122,8 @@
   (function () {
     var sec = $('#calc'); if (!sec) return;
     var input = $('#salary', sec), totalEl = $('[data-live=total] .tx span', sec), tabs = $$('.ctab', sec), ghost = $('.ghost', sec);
+    var totEls = [totalEl].concat($$('.mtot', sec));                      // 폰 합계 막대의 숫자도 같이 바꾼다
+    var putTotal = function (t) { totEls.forEach(function (e) { if (e) e.textContent = t; }); };
     if (!input || !totalEl) return;
     function fitInput() { if (!ghost) return; ghost.textContent = input.value || '0'; input.style.width = (ghost.offsetWidth + 6) + 'px'; }
     fitInput(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitInput);
@@ -113,12 +132,12 @@
     var shown = NJOB + (parseInt(input.value.replace(/\D/g, ''), 10) || 0), raf;
     function setTotal(n, animate) {
       cancelAnimationFrame(raf);
-      if (!animate || reduce) { shown = n; totalEl.textContent = fmt(n); return; }
+      if (!animate || reduce) { shown = n; putTotal(fmt(n)); return; }
       var from = shown, t0 = null;
       (function step(t) {
         if (t0 === null) t0 = t;
         var p = Math.min(1, (t - t0) / 450); shown = Math.round(from + (n - from) * (1 - Math.pow(1 - p, 3)));
-        totalEl.textContent = fmt(shown);
+        putTotal(fmt(shown));
         if (p < 1) raf = requestAnimationFrame(step);
       })(performance.now());
     }

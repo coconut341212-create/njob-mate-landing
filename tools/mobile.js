@@ -4,7 +4,7 @@
 // 여백 규칙(모든 구역 공통)
 //   구역 위·아래 여백 44px / 태그→제목 14px / 제목→부제 10~12px / 블록 사이 24px / 작은 요소 사이 12px
 const W = 375, FIT = 343;                      // 모바일 가로, 본문이 들어갈 최대 폭
-const PAD = 44, G_TAG = 14, G_SUB = 12, G_BLK = 24, G_S = 12;
+const PAD = 44, G_TAG = 14, G_SUB = 12, G_BLK = 24, G_S = 12;   // G_TAG: 태그(특별 혜택·예상 수입 계산기·시작 전 궁금증) → 제목 간격. 모든 구역 같은 값
 
 function bbox(d, ids, boxes) {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -49,7 +49,8 @@ function layout(d, spec, boxes, secId) {
     const gw = x1 - x0, gh = y1 - y0;
     const sx = b.sx != null ? b.sx : (b.s != null ? b.s : (b.fit ? Math.min(b.maxS || 1, FIT / gw) : 1));
     const sy = b.sy != null ? b.sy : sx;
-    const w = gw * sx, h = gh * sy;
+    const lead = b.lines ? Math.max(...b.ids.map(id => { const l = typeof id === 'number' ? d.layers.find(q => q.id === id) : null; return l && l.text ? l.text.style.fontSize * (l.text.transform[3] || 1) * 1.2 : 0; })) : 0;
+    const w = gw * sx, h = gh * sy + (b.lines || 0) * lead * sy;      // lines: 폰에서 줄이 늘어난 만큼 높이를 더한다
     const y = b.y != null ? b.y : cursor + (b.gap || 0);
     const ax = b.anchor || 'center', ex = b.x != null ? b.x : (ax === 'center' ? W / 2 : ax === 'left' ? 16 : W - 16);
     const fixDx = ax === 'center' ? (FIX[secId + ':' + b.ids[0]] || 0) : 0;      // 화면에서 잰 오차 보정(tools/measure_mobile.py)
@@ -99,7 +100,7 @@ M.merit1 = d => ({
   blocks: [
     { ids: [5, 6], s: .9, y: PAD },
     { ids: [8], fit: true, maxS: .67, gap: G_TAG },
-    { ids: [9, 3, 4, 2, 7], fit: true, maxS: .5, gap: G_BLK - 4 },
+    { ids: [9, 3, 4, 2, 7], fit: true, maxS: .5, gap: G_BLK - 10 },      // 아래 '최대 600만원' 위치는 그대로      // 제목과 '최대 600만원' 사이를 조금 좁힘
     { ids: [10], s: .8, gap: G_BLK - 6 },                           // 회색 글씨는 더 작게
     { ids: [11], s: .72, gap: 8 },
     { ids: [12], s: .55, anchor: 'center', x: W / 2 - 62, gap: G_BLK, free: true },     // 일러스트 두 개를 가운데 기준으로 나란히
@@ -107,16 +108,29 @@ M.merit1 = d => ({
   ],
 });
 
-M.merit2 = d => ({
-  blocks: [
-    { ids: [2, 3], s: .9, y: PAD },                                 // 다른 특별혜택과 같은 크기: 알약 .9 / 소제목 .67 / 제목 .57
-    { ids: [4], fit: true, maxS: .67, gap: G_TAG },
-    { ids: [5, 6], fit: true, maxS: .57, gap: G_SUB },
-    { ids: [7, 8, 10, 11, 12, 13, 14, 15, 25, 26], s: .95, gap: G_BLK },
-    { ids: [16, 17, 19, 20, 21, 22, 23, 24, 27, 28], s: .95, gap: G_BLK },
-    { cta: 'cta', gap: G_BLK + 4 },
-  ],
-});
+M.merit2 = d => {
+  // 폰: 말풍선('가족에게 권해야 하나?' 등)은 뺀다. 제목 아래에 금지 원 두 개를 가로로 크게 놓는다
+  const sc = .62, cw = 252 * sc, gap = 14, x1 = (W - 2 * cw - gap) / 2, x2 = x1 + cw + gap;
+  return {
+    hide: [7, 8, 10, 16, 17, 19],                                   // 말풍선(도형·글자)과 꼬리
+    blocks: [
+      { ids: [2, 3], s: .9, y: PAD },                               // 다른 특별혜택과 같은 크기: 알약 .9 / 소제목 .67 / 제목 .57
+      { ids: [4], fit: true, maxS: .67, gap: G_TAG },
+      { ids: [5, 6], fit: true, maxS: .57, gap: G_SUB },
+      { fn: y0 => {
+        const c1 = [11, 12, 13, 14, 15], c2 = [20, 21, 22, 23, 24], l1 = [25, 26], l2 = [27, 28];
+        const ch = hOf(d, c1, sc), lh = hOf(d, l1, sc);
+        return { blocks: [
+          { ids: c1, s: sc, anchor: 'left', x: x1, y: y0, free: true },
+          { ids: c2, s: sc, anchor: 'left', x: x2, y: y0, free: true },
+          { ids: l1, s: sc, anchor: 'center', x: x1 + cw / 2, y: y0 + ch + 12, free: true },
+          { ids: l2, s: sc, anchor: 'center', x: x2 + cw / 2, y: y0 + ch + 12, free: true },
+        ], end: y0 + ch + 12 + lh };
+      }, gap: G_BLK + 6 },
+      { cta: 'cta', gap: G_BLK + 8, f: 17.5 },                      // 글자가 긴 버튼: 조금 작게 해서 양옆 여백을 확보
+    ],
+  };
+};
 
 M.merit3 = d => {
   const pairs = d.m3pairs || [];
@@ -146,7 +160,6 @@ M.merit4 = d => {
     blocks: [
       { ids: [10, 11], s: .9, y: PAD },
       { ids: [12, 13], fit: true, maxS: .7, gap: G_TAG },
-      { ids: [14], fit: true, maxS: .95, gap: 10 },
       { fn: y0 => {
         const blocks = [];
         cards.forEach(([c, ill, t1, t2], i) => {
@@ -160,39 +173,36 @@ M.merit4 = d => {
       }, gap: G_BLK },
       { ids: [23], fit: true, maxS: .66, gap: G_BLK - 4 },
     ],
+    pad: 76,                                                         // 아래 계산기와의 사이 여백을 넓힘
   };
 };
 
-// 예상 수입 계산기: 한 줄에 3칸을 넣으면 숫자가 도형에 닿으므로 2줄로 쌓는다
-//   1줄: 내 월급 + N잡메이트 입금 / 2줄: 이번 달 입금 합계(가로 전체)
+// 예상 수입 계산기(폰): 흰 패널 한 장 안에 탭 → 내 월급 → N잡메이트 입금 → 합계 막대를 세로로 쌓는다 (일러스트·말풍선은 뺀다)
 M.calc = d => {
-  const X0 = 16, FULL = 343, PLUS = 27, CW = (FULL - PLUS) / 2, EQ = 28;
-  const R1 = { ch: 116, icon: 30, label: 59, num: 89 };                 // 위 줄: 라벨과 숫자 사이를 좁게
-  const R2 = { ch: 118, icon: 26, label: 52, num: 88 };                 // 아래 줄(합계): 글자를 키운 만큼 조금 넉넉히
-  const lefts = [X0, X0 + CW + PLUS], cx = lefts.map(l => l + CW / 2), cxFull = X0 + FULL / 2;
-  const at = (ids, s, x, cy, y0) => ({ ids, s, anchor: 'center', x, y: y0 + cy - hOf(d, ids, s) / 2, free: true });
+  const PX = 16, PW = 343, IX = PX + 16, IW = PW - 32;
   return {
-    hide: [2, 3, 14, 15, 18, 19, 27, 33],
+    hide: [2, 3, 7, 14, 15, 16, 17, 18, 19, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36],   // 7: 'N잡메이트 시작 후 나의 월급을 확인해 보세요' 문구는 폰에서 뺀다
     pad: 28,
     blocks: [
       { ids: [4, 5], s: .8, y: 26 },
-      { ids: [6], fit: true, maxS: .55, gap: G_TAG - 4 },
-      { ids: [7], fit: true, maxS: .65, gap: 8 },
-      { box: 'tabs', pos: { l: 16, w: 109, h: 40, f: 13, gapx: 8 }, gap: G_BLK - 4 },
+      { ids: [6], s: .7, gap: G_TAG, lines: 1 },                  // 두 줄: '지금 내 수입에서 / 얼마나 달라질까요?'
       { fn: y0 => {
-        const y1 = y0 + R1.ch + EQ, blocks = [];
-        blocks.push({ box: 'cardA', pos: { l: lefts[0], w: CW, h: R1.ch }, y: y0, free: true });
-        blocks.push({ box: 'cardB', pos: { l: lefts[1], w: CW, h: R1.ch }, y: y0, free: true });
-        blocks.push({ box: 'cardC', pos: { l: X0, w: FULL, h: R2.ch }, y: y1, free: true });
-        blocks.push(at([16], .34, cx[0], R1.icon, y0), at([17], .72, cx[0], R1.label, y0));
-        blocks.push({ box: 'salary', pos: { l: cx[0] - (CW - 24) / 2, w: CW - 24, h: 30, f: 17 }, y: y0 + R1.num - 15, free: true });
-        blocks.push(at([28], .32, cx[1], R1.icon, y0), at([29], .56, cx[1], R1.label, y0), at([30], .46, cx[1], R1.num, y0));
-        blocks.push(at([34], .36, cxFull, R2.icon, y1), at([35], .86, cxFull, R2.label, y1), at([36], .62, cxFull, R2.num, y1));
-        blocks.push(at([25, 26], .4, (lefts[0] + CW + lefts[1]) / 2, R1.ch / 2, y0), at([31, 32], .4, cxFull, R1.ch + EQ / 2, y0));
-        return { blocks, end: y1 + R2.ch };
-      }, gap: G_BLK },
-      { box: 'bub', pos: { l: 38, w: 299, h: 40, f: 15 }, gap: G_BLK },
-      { cta: 'cta', gap: G_BLK, f: 20 },
+        const B = (box, l, t, w, h, extra) => ({ box, pos: { l, w, h, ...(extra || {}) }, y: y0 + t, free: true });
+        return { blocks: [
+          B('panel', PX, 0, PW, 280),
+          B('tabs', IX, 16, 0, 42, { f: 13, gapx: 8, ws: [78, 90, 127] }),      // 글자 길이에 맞춘 칸 폭(합 295 + 간격 16 = 311)
+          B('lab1', IX + 4, 74, 120, 46),
+          B('salary', PX + PW - 16 - 178, 74, 178, 46, { f: 20 }),
+          B('dv', IX + 4, 136, IW - 8, 1),
+          B('lab2', IX + 4, 152, 170, 36),
+          B('amt', PX + PW - 16 - 150, 152, 150, 36),
+          B('total', IX, 198, IW, 64),
+          B('labT', IX + 18, 198, 150, 64),
+          B('numT', PX + PW - 16 - 18 - 150, 198, 150, 64),
+        ], end: y0 + 280 };
+      }, gap: G_BLK - 2 },
+      { cta: 'cta', gap: G_BLK - 2, f: 20 },
+      { box: 'note', pos: { l: 16, w: 343, h: 34 }, gap: 12 },
     ],
   };
 };
@@ -202,7 +212,7 @@ M.worry = d => {
   return {
     blocks: [
       { ids: [2, 3], s: .9, y: PAD },
-      { ids: [4], fit: true, maxS: .62, gap: G_TAG },
+      { ids: [4], s: .66, gap: G_TAG, lines: 1 },                    // 두 줄: '혹시 이런 걱정, / 하고 계신가요?'
       { fn: y0 => {
         const blocks = []; let y = y0;
         rows.forEach((ids, i) => {
@@ -251,9 +261,6 @@ M.video = d => ({
     { ids: [2, 3], s: .85, y: PAD, name: 'title' },
     { ids: [4], fit: true, maxS: .44, gap: G_BLK, name: 'panel' },
     { ids: [5, 6], s: .7, y: 0, free: true, name: 'play' },
-    { ids: [7, 8], s: .85, gap: G_BLK },
-    { ids: [9, 10], s: .85, gap: G_S },
-    { ids: [11, 12], s: .85, gap: G_S },
   ],
   post(res) {                                                       // 재생 버튼을 영상 칸 한가운데에
     const p = res.reg.panel, [x0, y0, x1, y1] = bbox(d, [5, 6]), s = .7;

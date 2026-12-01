@@ -60,7 +60,7 @@ function textHtml(L, meta) {
     if (st.underline) css.push('text-decoration:underline');
     if (st.fauxBold) css.push('font-weight:700');
     const X = '<svg viewBox="0 0 10 10" style="display:inline-block;width:.58em;height:.58em;vertical-align:baseline;margin:0 .04em" aria-hidden="true"><path d="M1.2 1.2L8.8 8.8M8.8 1.2L1.2 8.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>';
-    const html = esc(seg).replace(/\u2715|\u2716|\u00d7/g, X).replace(/[\r\u0003\n]/g, '<br>');
+    const html = esc(seg).replace(/\u2715|\u2716|\u00d7/g, X).replace(/\uE000/g, '<span class="pcsp"> </span><br class="mbr">').replace(/[\r\u0003\n]/g, '<br>');
     return `<span style="${css.join(';')};line-height:0">${html}</span>`;
   }).join('');
   const align = just === 'center' ? 'center' : just === 'right' ? 'right' : 'left';
@@ -186,8 +186,10 @@ for (const [id, dirName] of PAGES) {
   // 모바일: 직접 만든 요소(CTA, 탭, 입력칸 등)의 위치 표시를 채워 넣는다
   const fillTokens = h => h.replace(/%%box:(\w+)(?::(\d+))?%%/g, (m, name, idx) => {
     const b = ml && ml.box[name]; if (!b) return '';
-    const l = b.gapx != null && idx != null ? b.l + (+idx) * (b.w + b.gapx) : b.l;
-    return `--cl:${f2(l)}px;--ct:${f2(b.t)}px;--cw:${f2(b.w)}px;--ch:${f2(b.h)}px;${b.f != null ? `--cf:${f2(b.f)}px;` : ''}`;
+    const i = idx != null ? +idx : 0, ws = b.ws;                          // ws: 칸마다 폭을 따로 줄 때(계산기 탭: 글자 길이에 맞춤)
+    const l = b.gapx != null && idx != null ? b.l + (ws ? ws.slice(0, i).reduce((a, c) => a + c, 0) + i * b.gapx : i * (b.w + b.gapx)) : b.l;
+    const w = ws && idx != null ? ws[i] : b.w;
+    return `--cl:${f2(l)}px;--ct:${f2(b.t)}px;--cw:${f2(w)}px;--ch:${f2(b.h)}px;${b.f != null ? `--cf:${f2(b.f)}px;` : ''}`;
   });
   const withGroup = e => {
     let h = fillTokens(e.html);
@@ -210,10 +212,11 @@ for (const [id, dirName] of PAGES) {
     const cls = ['L', L.type]; const op = L.opacity;
     const blend = L.blend !== 'normal' ? `mix-blend-mode:${BLEND[L.blend] || 'normal'};` : '';
     let sty = '';
-    if (an) { sty = `--d:${an.d.toFixed(2)}s;` + (op < 1 ? `--o:${f2(op)};` : '') + blend; if (an.float) cls.push('float'); }
+    if (an && an.m) { sty = `--dm:${an.d.toFixed(2)}s;` + (op < 1 ? `--o:${f2(op)};opacity:${f2(op)};` : '') + blend; }   // 모바일에서만 움직이는 요소
+    else if (an) { sty = `--d:${an.d.toFixed(2)}s;` + (an.dm !== undefined ? `--dm:${an.dm.toFixed(2)}s;` : '') + (op < 1 ? `--o:${f2(op)};` : '') + blend; if (an.float) cls.push('float'); }
     else sty = (op < 1 ? `opacity:${f2(op)};` : '') + blend;
     sty += mvars(L.id) + bgvars(L);
-    const attrs = (an ? ` data-a="${an.a}"` : '') + (sty ? ` style="${sty}"` : '');
+    const attrs = (an ? (an.m ? ` data-am="${an.a}"` : ` data-a="${an.a}"`) : '') + (sty ? ` style="${sty}"` : '');
     let note = ` data-n="${esc(L.name)}" data-b="${Math.round(L.left)},${Math.round(L.top)},${Math.round(L.right)},${Math.round(L.bottom)}"` + (ovAttrs[L.id] ? ' ' + ovAttrs[L.id] : '') + (ml && ml.hide.has(L.id) ? ' data-mh="1"' : '');
     body += `<div class="${cls.join(' ')}"${attrs}${note}>${el}</div>\n`;
     if (after[L.id]) body += after[L.id].join('\n') + '\n';
@@ -237,13 +240,14 @@ for (const [id, dirName] of PAGES) {
   out.push(`<section class="sec" id="${id}" data-sec="${id}" data-title="${esc(dirName.replace(/^\d+_?/, '').replace(/_/g, ' '))}"${ov.secAttr || ''} style="--w:${sec.w};--h:${sec.h};--wm:375;--hm:${ml ? ml.h : sec.h};--bg:url(../assets/bg/${id}.jpg)"><div class="stage">\n${body}</div></section>`);
 }
 
-const fontCss = Object.entries(FONT_FILES).map(([n, f]) => `@font-face{font-family:"${n}";src:url(../fonts/${f}.otf) format("opentype");ascent-override:90%;descent-override:25.1%;line-gap-override:0%;font-display:swap}`).join('\n');
+const fontCss = Object.entries(FONT_FILES).map(([n, f]) => `@font-face{font-family:"${n}";src:url(../fonts/${f}.otf) format("opentype");ascent-override:90%;descent-override:25.1%;line-gap-override:0%;font-display:block}`).join('\n');
 fs.writeFileSync(path.join(ROOT, 'index.html'), `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>삼성화재금융서비스 N잡메이트</title>
 <meta name="description" content="본업은 그대로, 가능한 시간에 시작하는 N잡메이트">
+<link rel="preload" href="fonts/SCDream7.otf" as="font" type="font/otf" crossorigin><link rel="preload" href="fonts/SCDream5.otf" as="font" type="font/otf" crossorigin><link rel="preload" href="fonts/SCDream4.otf" as="font" type="font/otf" crossorigin>
 <link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/apply.css">
-<script>document.documentElement.classList.add('js')</script></head>
+<script>(function(){var d=document.documentElement;d.classList.add('js','booting');setTimeout(function(){d.classList.remove('booting')},4000)})()</script></head>
 <body>
 <main>
 ${out.join('\n')}

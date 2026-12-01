@@ -35,6 +35,15 @@ function stripChar(layer, re) {
   t.text = out; if (runs && runs.length) t.styleRuns = newRuns;
 }
 
+// 폰에서만 줄바꿈: 지정한 문구 뒤의 공백을 표식(U+E000)으로 바꾼다. 글자 수는 그대로라 서식(styleRuns)이 어긋나지 않는다.
+function mbreak(layer, head) {
+  if (!layer || !layer.text) return;
+  const t = layer.text, i = t.text.indexOf(head);
+  if (i < 0 || t.text[i + head.length - 1] !== ' ') return;
+  const at = i + head.length - 1;
+  t.text = t.text.slice(0, at) + '\uE000' + t.text.slice(at + 1);
+}
+
 // ---------- CTA 한 덩어리(링크 버튼)로 다시 만들기 ----------
 function ctaHtml(box, label, delay) {
   const [l, t, r, b] = box;
@@ -131,11 +140,14 @@ P.merit2 = (d) => {
   const anim = {}, extras = [];
   const L = [7, 8, 9, 10, 11, 12, 13, 14, 15, 25, 26], R = [16, 17, 18, 19, 20, 21, 22, 23, 24, 27, 28];
   const off = id => (id <= 10 || (id >= 16 && id <= 19)) ? 0 : [25, 26, 27, 28].includes(id) ? 0.5 : 0.25;
-  L.forEach(id => { anim[id] = { a: 'up', d: 0.2 + off(id) }; });
-  R.forEach(id => { anim[id] = { a: 'up', d: 1.15 + off(id) }; });
-  [26, 28].forEach(id => {                                  // "가족 영업"/"지인 영업" 자리를 파란 "아니요"로
-    const L = byId(d, id); L.text.text = '아니요'; L.text.styleRuns = [];
-    L.text.style = { ...L.text.style, fontSize: 26, font: { name: 'S-CoreDream-7ExtraBold' }, fillColor: { r: 8, g: 48, b: 232 } };
+  const DM = { 8: .2, 10: .2, 7: .2, 17: .55, 19: .55, 16: .55, 11: .95, 12: 1.1, 13: 1.1, 14: .95, 15: 1.1, 20: 1.3, 21: 1.45, 22: 1.45, 23: 1.3, 24: 1.45, 25: 1.7, 26: 1.7, 27: 1.95, 28: 1.95 };   // 모바일 순서: 말풍선 둘 → 원 둘 → 라벨
+  L.forEach(id => { anim[id] = { a: 'up', d: 0.2 + off(id), dm: DM[id] }; });
+  R.forEach(id => { anim[id] = { a: 'up', d: 1.15 + off(id), dm: DM[id] }; });
+  [[26, '가족 영업'], [28, '지인 영업']].forEach(([id, label]) => {   // 원 아래 라벨: 붉은 ✕ + 파란 '가족 영업' / '지인 영업'
+    const L = byId(d, id), blue = { r: 8, g: 48, b: 232 }, red = { r: 226, g: 91, b: 91 };
+    L.text.text = '✕ ' + label;
+    L.text.styleRuns = [{ length: 2, style: { fontSize: 22, fillColor: red } }, { length: label.length, style: { fontSize: 24, fillColor: blue } }];
+    L.text.style = { ...L.text.style, font: { name: 'S-CoreDream-7ExtraBold' }, fillColor: blue };
   });
   drop(d, [9, 18]);                                      // 말풍선 왼쪽 위에 남아 있던 작은 ✕
   makeCta(d, [29, 30], '부담없이 바로 시작할 수 있어요', 29, extras, 2.0);
@@ -169,7 +181,8 @@ P.merit3 = (d) => {
 };
 
 P.merit4 = (d) => {
-  shiftBelow(d, 250, 28);
+  drop(d, [14]);                                        // '언제 어디서 일할지 직접 정하시면 됩니다' 문구는 뺀다
+  shiftBelow(d, 250, -33);                              // 문구가 빠진 만큼 카드를 위로 (제목-카드 간격은 비슷하게 유지)
   shiftBelow(d, 99999, 40);                              // 계산기와 사이 여백
   const extras = [];
   [2, 3, 4, 5].forEach((id, k) => {
@@ -177,11 +190,18 @@ P.merit4 = (d) => {
     extras.push({ after: id, html: `<div class="L pc-only" data-n="카드 호버 효과"><div class="hov-fx" data-k="${k}" style="${st}"></div></div>` });
     extras.push({ after: 'end', html: `<div class="L pc-only" data-n="카드 호버 영역"><div class="hov-hit" data-k="${k}" style="${st}"></div></div>` });
   });
-  return { anim: {}, extras, blendTop: 'm4_top', blendBottom: 'm4_bot' };
+  const anim = {};
+  [[2, 6, 15, 16], [3, 7, 17, 18], [4, 8, 19, 20], [5, 9, 21, 22]].forEach(([c, ill, t1, t2], i) => {    // 폰: 카드가 하나씩 올라온다
+    const b = +(0.15 + i * 0.4).toFixed(2);
+    anim[c] = { a: 'rise', d: b, m: true }; anim[ill] = { a: 'rise', d: +(b + 0.12).toFixed(2), m: true };
+    anim[t1] = { a: 'rise', d: +(b + 0.06).toFixed(2), m: true }; anim[t2] = { a: 'rise', d: +(b + 0.1).toFixed(2), m: true };
+  });
+  return { anim, extras, blendTop: 'm4_top', blendBottom: 'm4_bot' };
 };
 
 P.calc = (d) => {
   const extras = [];
+  mbreak(byId(d, 6), '지금 내 수입에서 ');            // 폰: '지금 내 수입에서 / 얼마나 달라질까요?' 두 줄
   drop(d, [8, 9, 10, 11, 12, 13]);                       // 탭 3개 → 눌리는 버튼
   extras.push({ after: 'end', html: '<div class="L calc-ui" data-a="up" style="--d:0.2s;" data-n="계산기 탭">'
     + [['worker', '직장인', 209, 1], ['home', '주부·육아', 505, 0], ['free', '자영업·프리랜서', 801, 0]].map(([k, t, x, on]) =>
@@ -190,11 +210,14 @@ P.calc = (d) => {
   extras.push({ after: 'end', html: '<div class="L calc-ui" data-a="up" style="--d:0.35s;" data-n="월급 입력"><label class="salary" style="left:109px;top:512px;width:261px;height:87px;%%box:salary%%">'
     + '<span class="grp"><input id="salary" type="text" inputmode="numeric" autocomplete="off" maxlength="9" value="1,980,000" aria-label="월급 입력"><span class="won">원</span></span>'
     + '<span class="ghost" aria-hidden="true">1,980,000</span><span class="pen" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></label></div>' });
-  extras.push({ after: 1, html: '<div class="L m-only" data-n="모바일 카드"><div class="mc a" style="%%box:cardA%%"></div><div class="mc b" style="%%box:cardB%%"></div><div class="mc c" style="%%box:cardC%%"></div></div>' });
+  extras.push({ after: 1, html: '<div class="L m-only" data-n="모바일 계산기 패널"><div class="mc p" style="%%box:panel%%"></div><div class="mc dv" style="%%box:dv%%"></div><div class="mc t" style="%%box:total%%"></div>'
+    + '<div class="mx l1" style="%%box:lab1%%">내 월급</div><div class="mx l2" style="%%box:lab2%%">+ N잡메이트 입금</div><div class="mx am" style="%%box:amt%%">2,200,000<small>원</small></div>'
+    + '<div class="mx lt" style="%%box:labT%%">이번 달 입금 합계</div><div class="mx nt" style="%%box:numT%%"><span class="mtot">4,180,000</span><small>원</small></div></div>' });
   drop(d, [37, 38, 39]);                                  // 옛 말풍선 → 새 말풍선
-  extras.push({ after: 'end', html: '<div class="L" data-a="up" style="--d:0.5s;" data-n="말풍선"><div class="bub" style="left:470px;top:684px;width:340px;height:56px;%%box:bub%%">'
+  extras.push({ after: 'end', html: '<div class="L pc-only" data-a="up" style="--d:0.5s;" data-n="말풍선"><div class="bub" style="left:470px;top:684px;width:340px;height:56px;%%box:bub%%">'
     + '<span class="bub-t">월급은 그대로, 입금은 하나 더</span><i class="bub-tail"></i><i class="bub-dot d1"></i><i class="bub-dot d2"></i></div></div>' });
   makeCta(d, [40, 41, 42, 44, 45, 46], '지금 신청하면 90만원 혜택', 41, extras, 0.7);
+  extras.push({ after: 'end', html: '<div class="L m-only" data-n="모바일 안내문"><div class="mx nn" style="%%box:note%%">* 예시 계산이며 실제 금액은 개인별로 다릅니다.<br>입금 기준 확인 중 · 수입을 보장하지 않습니다.</div></div>' });
   return { anim: {}, extras, attrs: { 36: 'data-live="total"' }, blendTop: 'calc_top', secAttr: ' data-calc="1"', extraBoxes: { salary: [109, 512, 370, 599] } };
 };
 
@@ -206,6 +229,7 @@ P.closing = (d) => {
 
 P.worry = (d) => {
   const anim = {};
+  mbreak(byId(d, 4), '혹시 이런 걱정, ');              // 폰: '혹시 이런 걱정, / 하고 계신가요?' 두 줄
   const rows = [[5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20], [21, 22, 23, 24], [25, 26, 27, 28]];
   rows.forEach((ids, i) => ids.forEach((id, k) => {
     anim[id] = { a: byId(d, id).type === 'text' ? 'up' : 'pop', d: +(0.35 + i * 0.5 + (k % 2 ? 0.08 : 0)).toFixed(2) };
@@ -226,6 +250,8 @@ P.steps = (d) => {
 P.video = (d) => {
   const play = byId(d, 6);
   if (play) { play.left += 4; play.right += 4; }           // 삼각형 무게중심을 원 가운데로
+  drop(d, [7, 8, 9, 10, 11, 12]);                          // 아래 Q. 세 줄(본업 겹침 / 보험 모름 / 처음 걱정)은 뺀다
+  shiftBelow(d, 99999, -120);                              // 빈 아래 여백을 줄이고 배경도 같이 줄인다
   return { anim: {}, attrs: { 5: 'data-play="1"' } };
 };
 

@@ -212,3 +212,43 @@ html.edit .stage{user-select:none}
 .ed-panel span,.ed-panel i{color:#c7d0e4;font-style:normal}
 .ed-panel button{all:unset;cursor:pointer;margin-top:6px;margin-right:6px;padding:6px 12px;border-radius:8px;background:#FF3B7A;color:#fff;font:700 12px 'S-CoreDream-6Bold',sans-serif;text-align:center;display:inline-block;width:fit-content}
 .ed-panel button[data-x]{background:#374151}
+
+/* ---- 처음 열릴 때 깜빡임 방지: 폰트가 준비되고 크기가 잡힐 때까지 숨겼다가 한 번에 부드럽게 보여준다 ---- */
+main{transition:opacity .45s ease}
+html.booting main{opacity:0}
+
+/* ---- 폰에서만 줄바꿈 / 폰에서만 움직임 ---- */
+.mbr{display:none}
+@media (max-width:767px){
+  .mbr{display:inline}.pcsp{display:none}
+  .js .L[data-a][style*="--dm"]{transition-delay:var(--dm)}
+  .js .L[data-a][style*="--dm"]>*{transition-delay:var(--dm),var(--dm)}
+  .js .L[data-am]{opacity:0!important;transition:opacity .8s ease var(--dm,0s)}
+  .js .L[data-am]>*{translate:0 46px;transition:translate .9s cubic-bezier(.2,.75,.2,1) var(--dm,0s)}
+  .js .sec.in .L[data-am]{opacity:var(--o,1)!important}
+  .js .sec.in .L[data-am]>*{translate:0 0}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){.js .L[data-am]{opacity:1!important;transition:none}.js .L[data-am]>*{translate:none;transition:none}}
+
+/* ---- 계산기 탭 글자: 한글 글자 중심이 줄 중심보다 약 0.06em 위에 있어서, 도형 정중앙에 오도록 살짝 내린다 ---- */
+.ctab{padding-top:.12em}
+@media (max-width:767px){.ctab[style*="--cl"]{padding:.12em 4px 0}}
+
+/* ---- 폰 계산기: 흰 패널 한 장 ---- */
+@media (max-width:767px){
+  .mc.p{border-radius:28px;background:#fff;border:0;box-shadow:0 14px 34px rgba(40,100,190,.14)}
+  .mc.dv{border-radius:0;background:#E6ECF7;border:0;box-shadow:none}
+  .mc.t{border-radius:18px;background:linear-gradient(135deg,#2B52F0,#0830E8);border:0;box-shadow:0 10px 22px rgba(8,48,232,.22)}
+  .mx{position:absolute;left:var(--cl);top:var(--ct);width:var(--cw);height:var(--ch);display:flex;align-items:center;padding-top:.12em;font-family:'S-CoreDream-7ExtraBold',sans-serif;white-space:nowrap}
+  .mx small{font-size:.55em;margin-left:1px;font-family:'S-CoreDream-7ExtraBold',sans-serif}
+  .mx.l1{font-size:15px;color:#6B7A99}
+  .mx.l2{font-size:15px;color:#0830E8}
+  .mx.am{justify-content:flex-end;font-size:22px;color:#0830E8;font-family:'S-CoreDream-9Black',sans-serif;letter-spacing:-.02em}
+  .mx.lt{font-size:15px;color:#fff}
+  .mx.nt{justify-content:flex-end;font-size:27px;color:#fff;font-family:'S-CoreDream-9Black',sans-serif;letter-spacing:-.02em}
+  .mx.nn{white-space:normal;justify-content:center;text-align:center;align-items:flex-start;padding-top:0;font:11px/1.5 'S-CoreDream-4Regular',sans-serif;color:#6B7A99}
+  .ctab[style*="--cl"]{border-radius:14px}
+  .salary[style*="--cl"]{border-radius:14px}
+}
+
+@media (max-width:767px){.ctab[style*="--cl"]{padding:.12em 2px 0;letter-spacing:-.02em}}
