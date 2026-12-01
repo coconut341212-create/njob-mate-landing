@@ -290,6 +290,7 @@ M.closing = d => ({
     { ids: [5], fit: true, maxS: .55, gap: G_BLK - 2 },
     { cta: 'cta', gap: G_BLK },
     { ids: [11], fit: true, maxS: .66, gap: G_BLK - 2 },                // 안내문은 가장 긴 줄(약 480px)이 폭에 들어가게
+    { box: 'org', pos: { l: 24, w: 327, h: 34, f: 11.5 }, gap: 14 },    // 주최 안내(CTA 아래 안내문 바로 아래)
   ],
 });
 

@@ -240,6 +240,7 @@ P.calc = (d) => {
 P.closing = (d) => {
   const extras = [];
   makeCta(d, [6, 7, 8, 9, 10], '지금 신청하면 90만원 혜택', 7, extras, 0.6);
+  extras.push({ after: 'end', html: '<div class="L" data-n="주최 안내"><div class="orgnote" style="top:630px;%%box:org%%">이 서비스는 주식회사 마셈블이 주최하며, 삼성화재금융서비스 점검본부 설계사와 함께 운영합니다.</div></div>' });
   return { anim: {}, extras };
 };
 
