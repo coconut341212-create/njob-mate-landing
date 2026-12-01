@@ -164,7 +164,7 @@
     var acc = $('.acc', sec), baseH = parseInt(sec.style.getPropertyValue('--h'), 10) || 1000, baseM = 600;
     if (!acc) return;
     function resize() {
-      var m = isMobile(), v = m ? Math.max(baseM, Math.ceil(118 + acc.offsetHeight + 70)) : Math.max(baseH, Math.ceil(194 + acc.offsetHeight + 125));
+      var m = isMobile(), v = m ? Math.max(baseM, Math.ceil(138 + acc.offsetHeight + 70)) : Math.max(baseH, Math.ceil(194 + acc.offsetHeight + 125));
       sec.style.setProperty(m ? '--hm' : '--h', v); if (window.njFit) window.njFit();
     }
     $$('.acc-q', acc).forEach(function (q) {
