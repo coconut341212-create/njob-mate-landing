@@ -215,7 +215,7 @@ for (const [id, dirName] of PAGES) {
     if (an && an.m) { sty = `--dm:${an.d.toFixed(2)}s;` + (op < 1 ? `--o:${f2(op)};opacity:${f2(op)};` : '') + blend; }   // 모바일에서만 움직이는 요소
     else if (an) { sty = `--d:${an.d.toFixed(2)}s;` + (an.dm !== undefined ? `--dm:${an.dm.toFixed(2)}s;` : '') + (op < 1 ? `--o:${f2(op)};` : '') + blend; if (an.float) cls.push('float'); }
     else sty = (op < 1 ? `opacity:${f2(op)};` : '') + blend;
-    sty += mvars(L.id) + bgvars(L);
+    sty += mvars(L.id) + bgvars(L) + ((ov.vars || {})[L.id] || '');
     const attrs = (an ? (an.m ? ` data-am="${an.a}"` : ` data-a="${an.a}"`) : '') + (sty ? ` style="${sty}"` : '');
     let note = ` data-n="${esc(L.name)}" data-b="${Math.round(L.left)},${Math.round(L.top)},${Math.round(L.right)},${Math.round(L.bottom)}"` + (ovAttrs[L.id] ? ' ' + ovAttrs[L.id] : '') + (ml && ml.hide.has(L.id) ? ' data-mh="1"' : '');
     body += `<div class="${cls.join(' ')}"${attrs}${note}>${el}</div>\n`;

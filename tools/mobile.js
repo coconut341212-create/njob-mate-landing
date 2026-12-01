@@ -163,22 +163,24 @@ M.merit3 = d => {
 };
 
 M.merit4 = d => {
-  const cards = [[2, 6, 15, 16], [3, 7, 17, 18], [4, 8, 19, 20], [5, 9, 21, 22]];
-  const ch = 106 * .66, pitch = ch + 14;
+  // 폰: PC처럼 가로 2칸 × 세로 2칸 카드. 위는 일러스트, 아래는 큰 문구(2줄)
+  const cards = [[2, 6, 15], [3, 7, 17], [4, 8, 19], [5, 9, 21]];
+  const CW = (343 - 12) / 2, CH = 170, X = [16, 16 + CW + 12];
   return {
+    hide: [2, 3, 4, 5],                                             // PC용 가로로 긴 카드 모양은 숨기고 폰용 카드를 따로 만든다
     blocks: [
       { ids: [10, 11], s: .9, y: PAD },
       { ids: [12, 13], fit: true, maxS: .7, gap: G_TAG },
       { fn: y0 => {
         const blocks = [];
-        cards.forEach(([c, ill, t1, t2], i) => {
-          const y = y0 + i * pitch, ih = hOf(d, [ill], .52);
-          blocks.push({ ids: [c], s: .66, anchor: 'left', x: 12, y, free: true });
-          blocks.push({ ids: [ill], s: .52, anchor: 'right', x: 360, y: y + ch - ih + 2, free: true });
-          const th = hOf(d, [t1, t2], .8);
-          blocks.push({ ids: [t1, t2], s: .8, anchor: 'left', x: 34, y: y + (ch - th) / 2, free: true });
+        cards.forEach(([c, ill, t], i) => {
+          const col = i % 2, row = Math.floor(i / 2), top = y0 + row * (CH + 12), cx = X[col] + CW / 2;
+          blocks.push({ box: 'm4c' + i, pos: { l: X[col], w: CW, h: CH }, y: top, free: true });
+          const [, iy0, , iy1] = bbox(d, [ill]), si = 80 / (iy1 - iy0);
+          blocks.push({ ids: [ill], s: si, anchor: 'center', x: cx, y: top + 16 + (84 - 80), free: true });
+          blocks.push({ ids: [t], s: .8, anchor: 'center', x: cx, y: top + 16 + 84 + 10 + (i === 0 ? 10 : 0), lines: i === 0 ? 0 : 1, free: true });
         });
-        return { blocks, end: y0 + 4 * pitch - 14 };
+        return { blocks, end: y0 + 2 * CH + 12 };
       }, gap: G_BLK },
       { ids: [23], fit: true, maxS: .66, gap: G_BLK - 4 },
     ],
@@ -195,23 +197,24 @@ M.calc = d => {
     blocks: [
       { ids: [4, 5], s: .8, y: 26 },
       { ids: [6], s: .7, gap: G_TAG, lines: 1 },                  // 두 줄: '지금 내 수입에서 / 얼마나 달라질까요?'
+      { box: 'mbub', pos: { l: 34, w: 307, h: 44 }, gap: 22 },        // 말풍선: 제목 아래, 패널 위 (꼬리가 패널을 가리킴)
       { fn: y0 => {
         const B = (box, l, t, w, h, extra) => ({ box, pos: { l, w, h, ...(extra || {}) }, y: y0 + t, free: true });
         return { blocks: [
-          B('panel', PX, 0, PW, 280),
-          B('tabs', IX, 16, 0, 42, { f: 13, gapx: 8, ws: [78, 90, 127] }),      // 글자 길이에 맞춘 칸 폭(합 295 + 간격 16 = 311)
-          B('lab1', IX + 4, 74, 120, 46),
-          B('salary', PX + PW - 16 - 178, 74, 178, 46, { f: 20 }),
-          B('dv', IX + 4, 136, IW - 8, 1),
-          B('lab2', IX + 4, 152, 170, 36),
-          B('amt', PX + PW - 16 - 150, 152, 150, 36),
-          B('total', IX, 198, IW, 64),
-          B('labT', IX + 18, 198, 150, 64),
-          B('numT', PX + PW - 16 - 18 - 150, 198, 150, 64),
-        ], end: y0 + 280 };
-      }, gap: G_BLK - 2 },
-      { cta: 'cta', gap: G_BLK - 2, f: 20 },
-      { box: 'note', pos: { l: 16, w: 343, h: 34 }, gap: 12 },
+          B('panel', PX, 0, PW, 304),
+          B('tabs', IX, 20, 0, 42, { f: 13, gapx: 8, ws: [78, 90, 127] }),      // 글자 길이에 맞춘 칸 폭(합 295 + 간격 16 = 311)
+          B('lab1', IX + 4, 82, 120, 46),
+          B('salary', PX + PW - 16 - 178, 82, 178, 46, { f: 20 }),
+          B('dv', IX + 4, 148, IW - 8, 1),
+          B('lab2', IX + 4, 164, 170, 36),
+          B('amt', PX + PW - 16 - 150, 164, 150, 36),
+          B('total', IX, 218, IW, 64),
+          B('labT', IX + 18, 218, 150, 64),
+          B('numT', PX + PW - 16 - 18 - 150, 218, 150, 64),
+        ], end: y0 + 304 };
+      }, gap: 20 },
+      { cta: 'cta', gap: G_BLK + 4, f: 20 },
+      { box: 'note', pos: { l: 16, w: 343, h: 34 }, gap: 16 },
     ],
   };
 };

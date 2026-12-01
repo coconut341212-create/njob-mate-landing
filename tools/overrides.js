@@ -186,6 +186,11 @@ P.merit3 = (d) => {
 
 P.merit4 = (d) => {
   drop(d, [14]);                                        // '언제 어디서 일할지 직접 정하시면 됩니다' 문구는 뺀다
+  drop(d, [16, 18, 20, 22]);                            // 카드 안 작은 설명 줄은 빼고 큰 문구만 남긴다
+  [15, 17, 19, 21].forEach(id => {                      // 한 줄만 남았으니 카드 세로 가운데로 내린다
+    const t = byId(d, id); if (!t) return;
+    t.text.transform[5] += 11; t.top += 11; t.bottom += 11;
+  });
   shiftBelow(d, 250, -33);                              // 문구가 빠진 만큼 카드를 위로 (제목-카드 간격은 비슷하게 유지)
   shiftBelow(d, 99999, 40);                              // 계산기와 사이 여백
   const extras = [];
@@ -194,13 +199,19 @@ P.merit4 = (d) => {
     extras.push({ after: id, html: `<div class="L pc-only" data-n="카드 호버 효과"><div class="hov-fx" data-k="${k}" style="${st}"></div></div>` });
     extras.push({ after: 'end', html: `<div class="L pc-only" data-n="카드 호버 영역"><div class="hov-hit" data-k="${k}" style="${st}"></div></div>` });
   });
+  mbreak(byId(d, 17), '가능한 시간에, '); mbreak(byId(d, 19), '전담 멘토가 1:1로 '); mbreak(byId(d, 21), '본업 말고, ');   // 폰 2×2 카드: 두 줄로
+  [0, 1, 2, 3].forEach(i => {                            // 폰 2×2 카드(흰 카드 + 누르면/올리면 그라데이션)
+    extras.push({ after: 1, html: `<div class="L m-only" data-am="rise" style="--dm:${(0.15 + i * 0.4).toFixed(2)}s;" data-n="모바일 카드 ${i + 1}"><div class="mc4" style="%%box:m4c${i}%%"></div></div>` });
+  });
   const anim = {};
   [[2, 6, 15, 16], [3, 7, 17, 18], [4, 8, 19, 20], [5, 9, 21, 22]].forEach(([c, ill, t1, t2], i) => {    // 폰: 카드가 하나씩 올라온다
     const b = +(0.15 + i * 0.4).toFixed(2);
     anim[c] = { a: 'rise', d: b, m: true }; anim[ill] = { a: 'rise', d: +(b + 0.12).toFixed(2), m: true };
     anim[t1] = { a: 'rise', d: +(b + 0.06).toFixed(2), m: true }; anim[t2] = { a: 'rise', d: +(b + 0.1).toFixed(2), m: true };
   });
-  return { anim, extras, blendTop: 'm4_top', blendBottom: 'm4_bot' };
+  const attrs = {}, vars = {};                           // 폰 2×2 카드: 글자 묶음을 가운데 정렬로 (PC는 왼쪽 정렬 그대로)
+  [15, 17, 19, 21].forEach(id => { const t = byId(d, id); if (t) { attrs[id] = 'data-mc="1"'; vars[id] = `--mcx:${((t.left + t.right) / 2).toFixed(1)}px;`; } });
+  return { anim, extras, attrs, vars, blendTop: 'm4_top', blendBottom: 'm4_bot' };
 };
 
 P.calc = (d) => {
@@ -221,6 +232,7 @@ P.calc = (d) => {
   extras.push({ after: 'end', html: '<div class="L pc-only" data-a="up" style="--d:0.5s;" data-n="말풍선"><div class="bub" style="left:470px;top:684px;width:340px;height:56px;%%box:bub%%">'
     + '<span class="bub-t">월급은 그대로, 입금은 하나 더</span><i class="bub-tail"></i><i class="bub-dot d1"></i><i class="bub-dot d2"></i></div></div>' });
   makeCta(d, [40, 41, 42, 44, 45, 46], '지금 신청하면 90만원 혜택', 41, extras, 0.7);
+  extras.push({ after: 'end', html: '<div class="L m-only" data-am="rise" style="--dm:0.1s;" data-n="모바일 말풍선"><div class="mx mb" style="%%box:mbub%%">내 월급을 입력하고 예상 소득을 확인하세요!</div></div>' });
   extras.push({ after: 'end', html: '<div class="L m-only" data-n="모바일 안내문"><div class="mx nn" style="%%box:note%%">* 예시 계산이며 실제 금액은 개인별로 다릅니다.<br>입금 기준 확인 중 · 수입을 보장하지 않습니다.</div></div>' });
   return { anim: {}, extras, attrs: { 36: 'data-live="total"' }, blendTop: 'calc_top', secAttr: ' data-calc="1"', extraBoxes: { salary: [109, 512, 370, 599] } };
 };

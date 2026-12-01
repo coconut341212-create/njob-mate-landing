@@ -258,3 +258,23 @@ html.booting main{opacity:0}
   .float>.im,[data-n$="CTA 버튼"] .sh,[data-n*="장식 원"]>.im,.bub,.bub-dot,[data-play]>.sh,[data-pulse]>.sh{animation:none!important}
   .toast{display:none!important}
 }
+
+/* ---- 폰 혜택04: 2×2 카드 + 누르면(또는 올리면) 그라데이션 ---- */
+@media (max-width:767px){
+  .mc4{position:absolute;left:var(--cl);top:var(--ct);width:var(--cw);height:var(--ch);border-radius:24px;background:rgba(255,255,255,.92);
+    box-shadow:0 10px 26px rgba(40,100,190,.12);pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .mc4::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .3s ease;pointer-events:none;
+    background:linear-gradient(120deg,rgba(91,134,255,.32),rgba(0,184,255,.28) 62%,rgba(255,255,255,0));
+    box-shadow:0 14px 34px rgba(8,48,232,.2),inset 0 0 0 2px rgba(8,48,232,.28)}
+  .mc4:hover::after,.mc4:active::after,.mc4:focus::after{opacity:1}
+}
+@media (max-width:767px){
+  .L[data-mc] .tw{left:var(--mcx)!important}
+  .L[data-mc] .tx{transform:translateX(-50%)!important;text-align:center!important}
+}
+
+/* ---- 폰 계산기 말풍선 ---- */
+@media (max-width:767px){
+  .mx.mb{justify-content:center;padding:0 12px;white-space:nowrap;font-size:14px;color:#0B0F1A;background:#fff;border:2px solid #0830E8;border-radius:22px;box-shadow:0 8px 18px rgba(8,48,232,.14)}
+  .mx.mb::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;margin-left:-7px;background:#fff;border-right:2px solid #0830E8;border-bottom:2px solid #0830E8;transform:rotate(45deg)}
+}
