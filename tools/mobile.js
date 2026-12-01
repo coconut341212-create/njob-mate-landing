@@ -115,8 +115,7 @@ M.merit2 = d => {
     hide: [7, 8, 10, 16, 17, 19],                                   // 말풍선(도형·글자)과 꼬리
     blocks: [
       { ids: [2, 3], s: .9, y: PAD },                               // 다른 특별혜택과 같은 크기: 알약 .9 / 소제목 .67 / 제목 .57
-      { ids: [4], fit: true, maxS: .67, gap: G_TAG },
-      { ids: [5, 6], fit: true, maxS: .57, gap: G_SUB },
+      { ids: [5, 6], fit: true, maxS: .57, gap: G_TAG },                // '보험이 처음이어도' 줄을 뺐으므로 태그 아래에 바로 제목
       { fn: y0 => {
         const c1 = [11, 12, 13, 14, 15], c2 = [20, 21, 22, 23, 24], l1 = [25, 26], l2 = [27, 28];
         const ch = hOf(d, c1, sc), lh = hOf(d, l1, sc);
@@ -147,6 +146,16 @@ M.merit3 = d => {
           const row = Math.floor(i / 2), col = i % 2, last = i === pairs.length - 1 && pairs.length % 2 === 1;
           blocks.push({ ids: p, s, anchor: last ? 'center' : 'left', x: last ? W / 2 : gx[col], y: y0 + row * (bh + G_S), free: true });
         });
+        // 마우스·링·'선택' 표시: 마우스가 누르는 칸(d.m3chosen)과 같은 배율로, PC에서의 상대 위치 그대로 놓는다
+        const ci = d.m3chosen;
+        if (ci != null && pairs[ci]) {
+          const row = Math.floor(ci / 2), col = ci % 2, last = ci === pairs.length - 1 && pairs.length % 2 === 1;
+          const TX = last ? W / 2 - bw / 2 : gx[col], TY = y0 + row * (bh + G_S), [tx0, ty0] = bbox(d, pairs[ci]);
+          (d.m3marks || []).forEach(id => {
+            const [ex0, ey0] = bbox(d, [id]);
+            blocks.push({ ids: [id], s, anchor: 'left', x: TX + (ex0 - tx0) * s, y: TY + (ey0 - ty0) * s, free: true });
+          });
+        }
         return { blocks, end: y0 + Math.ceil(pairs.length / 2) * (bh + G_S) - G_S };
       }, gap: G_BLK },
     ],

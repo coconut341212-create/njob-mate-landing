@@ -252,3 +252,9 @@ html.booting main{opacity:0}
 }
 
 @media (max-width:767px){.ctab[style*="--cl"]{padding:.12em 2px 0;letter-spacing:-.02em}}
+
+/* ---- 폰 깜빡임 줄이기: 계속 반복되는 움직임(떠다님·숨쉬기·반짝임)은 폰에서 끈다. 처음 나타나는 효과(등장)는 그대로 ---- */
+@media (max-width:767px){
+  .float>.im,[data-n$="CTA 버튼"] .sh,[data-n*="장식 원"]>.im,.bub,.bub-dot,[data-play]>.sh,[data-pulse]>.sh{animation:none!important}
+  .toast{display:none!important}
+}

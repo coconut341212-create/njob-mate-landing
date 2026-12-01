@@ -71,7 +71,7 @@
 
   /* ---------- 장점3: 마우스가 한 칸을 눌러 선택한다 ---------- */
   (function () {
-    var sec = $('#merit3'); if (!sec || reduce || staticMode || isMobile()) return;
+    var sec = $('#merit3'); if (!sec || reduce || staticMode) return;
     var cursor = $('[data-m3=cursor]', sec), ring = $('[data-m3=ring]', sec), tags = $$('[data-m3=tag]', sec);
     if (!cursor || !ring) return;
     sec.classList.add('m3-anim');
@@ -94,8 +94,10 @@
         put(cursor, 0, 0);                                   // 커서가 칸으로 이동
         await sleep(1100);
         group.forEach(function (el) {                        // 클릭: 칸이 눌렸다 올라온다
-          el.style.transformOrigin = P[0] + 'px ' + P[1] + 'px';
-          el.animate([{ transform: 'scale(1)' }, { transform: 'scale(.93)' }, { transform: 'scale(1.035)' }, { transform: 'scale(1)' }], { duration: 480, easing: 'ease-out' });
+          var tgt = el;
+          if (isMobile()) tgt = el.firstElementChild || el;   // 폰: 겉 묶음에는 배치용 transform 이 있어서 안쪽 요소를 누른다
+          else el.style.transformOrigin = P[0] + 'px ' + P[1] + 'px';
+          tgt.animate([{ transform: 'scale(1)' }, { transform: 'scale(.93)' }, { transform: 'scale(1.035)' }, { transform: 'scale(1)' }], { duration: 480, easing: 'ease-out' });
         });
         if (cc) cc.animate([{ scale: '1' }, { scale: '.82' }, { scale: '1' }], { duration: 300 });
         await sleep(200); fade(1);                           // 선택! 표시
@@ -183,7 +185,7 @@
      실제 데이터를 연결하면 TOAST_IS_SAMPLE 을 false 로 바꾸세요. */
   (function () {
     var TOAST_IS_SAMPLE = false;
-    var el = $('#toast'); if (!el || staticMode) return;
+    var el = $('#toast'); if (!el || staticMode || isMobile()) return;       // 폰에서는 알림 팝업을 띄우지 않는다(깜빡임)
     var msg = $('.msg', el), AGES = [20, 30, 40, 50, 60], NAMES = ['김', '이', '박', '최', '정', '윤', '강', '조', '한', '임', '오', '서'];
     if (!TOAST_IS_SAMPLE) el.classList.add('real');
     var last = '';

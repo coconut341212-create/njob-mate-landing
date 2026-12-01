@@ -138,6 +138,8 @@ P.merit1 = (d) => {
 
 P.merit2 = (d) => {
   const anim = {}, extras = [];
+  drop(d, [4]);                                        // '보험이 처음이어도' 문구는 뺀다
+  shiftBelow(d, 140, -40);                               // 빠진 줄만큼 제목과 아래 내용을 위로
   const L = [7, 8, 9, 10, 11, 12, 13, 14, 15, 25, 26], R = [16, 17, 18, 19, 20, 21, 22, 23, 24, 27, 28];
   const off = id => (id <= 10 || (id >= 16 && id <= 19)) ? 0 : [25, 26, 27, 28].includes(id) ? 0.5 : 0.25;
   const DM = { 8: .2, 10: .2, 7: .2, 17: .55, 19: .55, 16: .55, 11: .95, 12: 1.1, 13: 1.1, 14: .95, 15: 1.1, 20: 1.3, 21: 1.45, 22: 1.45, 23: 1.3, 24: 1.45, 25: 1.7, 26: 1.7, 27: 1.95, 28: 1.95 };   // 모바일 순서: 말풍선 둘 → 원 둘 → 라벨
@@ -173,10 +175,12 @@ P.merit3 = (d) => {
       anim[logo.id] = { a: 'fade', d: bd };                // 로고는 움직이지 않고 칸과 같은 타이밍에 나타나기만 한다
     }
     attrs[b.id] = `data-m3="box" data-cx="${cx}" data-cy="${cy}"`;
+    if (cx === 640 && cy === 437.5) d.m3chosen = bi;                       // 마우스가 누르는 칸의 순서
   });
   const ring = byName(d, /링$/), tagS = byId(d, 39), tagT = byId(d, 40), cur = byId(d, 38);
   [[ring, 'ring'], [tagS, 'tag'], [tagT, 'tag'], [cur, 'cursor']].forEach(([l, k]) => { if (l) { attrs[l.id] = `data-m3="${k}"`; anim[l.id] = false; } });
-  d.m3hide = [ring, tagS, tagT, cur].filter(Boolean).map(l => l.id);          // 모바일에서는 마우스 선택 연출을 숨긴다
+  d.m3marks = [ring, tagS, tagT, cur].filter(Boolean).map(l => l.id);         // 마우스·링·'선택' 표시: 모바일에서도 보여준다(선택된 칸 기준으로 배치)
+  d.m3hide = [];
   return { anim, attrs, secAttr: ' data-th="0.3"', blendBottom: 'm3_bot' };
 };
 
