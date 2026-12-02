@@ -5,7 +5,7 @@ import json, os, subprocess, sys
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ORDER = ['hero', 'merit1', 'merit2', 'merit3', 'merit4', 'calc', 'worry', 'steps', 'video', 'faq', 'closing']
+ORDER = ['hero', 'merit1', 'merit2', 'merit3', 'merit4', 'calc', 'worry', 'steps', 'faq', 'closing']
 CH = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 WIN = 500
 K = WIN / 375

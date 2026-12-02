@@ -5,7 +5,7 @@ from PIL import Image, ImageChops
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = [('hero', '히어로'), ('merit1', '장점1_교육축하금'), ('merit2', '장점2_가족지인영업'), ('merit3', '장점3_보험회사비교'),
          ('merit4', '장점4_출퇴근없는활동'), ('calc', '하루맞춤_입금계산기'), ('worry', '시작전걱정'), ('steps', '4단계'),
-         ('video', '영상'), ('faq', 'FAQ'), ('closing', '마무리')]
+         ('faq', 'FAQ'), ('closing', '마무리')]
 hs = [json.load(open(f'{ROOT}/build-data/{d}/layers.json'))['height'] for _, d in PAGES]
 H = sum(hs)
 CH = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'

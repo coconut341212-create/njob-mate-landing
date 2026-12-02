@@ -4,7 +4,7 @@ const ROOT = path.join(__dirname, '..');
 const OV = require('./overrides.js');
 const MOB = require('./mobile.js');
 const PAGES = [['hero', '히어로'], ['merit1', '장점1_교육축하금'], ['merit2', '장점2_가족지인영업'], ['merit3', '장점3_보험회사비교'], ['merit4', '장점4_출퇴근없는활동'],
-  ['calc', '하루맞춤_입금계산기'], ['worry', '시작전걱정'], ['steps', '4단계'], ['video', '영상'], ['faq', 'FAQ'], ['closing', '마무리']];
+  ['calc', '하루맞춤_입금계산기'], ['worry', '시작전걱정'], ['steps', '4단계'], ['faq', 'FAQ'], ['closing', '마무리']];
 const FONT_FILES = { 'S-CoreDream-3Light': 'SCDream3', 'S-CoreDream-4Regular': 'SCDream4', 'S-CoreDream-5Medium': 'SCDream5', 'S-CoreDream-6Bold': 'SCDream6', 'S-CoreDream-7ExtraBold': 'SCDream7', 'S-CoreDream-8Heavy': 'SCDream8', 'S-CoreDream-9Black': 'SCDream9' };
 const ASC = 0.9, DESC = 0.251;           // ascent/descent-override 와 동일
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

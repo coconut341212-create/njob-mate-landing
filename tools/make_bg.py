@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'assets', 'bg')
 PAGES = [('hero', '히어로'), ('merit1', '장점1_교육축하금'), ('merit2', '장점2_가족지인영업'), ('merit3', '장점3_보험회사비교'),
          ('merit4', '장점4_출퇴근없는활동'), ('calc', '하루맞춤_입금계산기'), ('worry', '시작전걱정'), ('steps', '4단계'),
-         ('video', '영상'), ('faq', 'FAQ'), ('closing', '마무리')]
+         ('faq', 'FAQ'), ('closing', '마무리')]
 os.makedirs(OUT, exist_ok=True)
 for sid, name in PAGES:
     im = Image.open(os.path.join(ROOT, 'build-data', name, 'composite.png')).convert('RGB')
