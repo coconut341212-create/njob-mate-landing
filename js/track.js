@@ -67,12 +67,13 @@
     return bar ? (Number(bar.getAttribute('aria-valuenow')) || undefined) : undefined;
   }
   function isDone() { return !!document.querySelector('#apply .ap-done'); }
+  function qget(k) { try { return new URLSearchParams(location.search).get(k); } catch (e) { return null; } }   // 구형 브라우저에서 예외가 나도 측정 전체가 멈추지 않게
 
   /* ---------- A/B 배정 ---------- */
   window.njExperiment = function (id, variants) {
     if (!id || !variants || variants.length < 2) return variants && variants[0];
     if (assigned[id]) return assigned[id];
-    var forced = new URLSearchParams(location.search).get('ab_' + id);
+    var forced = qget('ab_' + id);
     var v = forced && variants.indexOf(forced) >= 0 ? forced : sget('localStorage', 'njob-exp-' + id);
     if (variants.indexOf(v) < 0) v = variants[Math.floor(Math.random() * variants.length)];
     if (!(forced && variants.indexOf(forced) >= 0)) sset('localStorage', 'njob-exp-' + id, v);   // 확인용 강제값은 저장하지 않는다
@@ -86,8 +87,8 @@
   var CLICK_IDS = ['gclid', 'gbraid', 'wbraid', 'fbclid', 'ttclid'];
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
   (function captureIncoming() {
-    var q = new URLSearchParams(location.search), found = {};
-    CLICK_IDS.concat(UTM_KEYS).forEach(function (k) { var v = q.get(k); if (v) found[k] = String(v).trim().slice(0, 100); });
+    var found = {};
+    CLICK_IDS.concat(UTM_KEYS).forEach(function (k) { var v = qget(k); if (v) found[k] = String(v).trim().slice(0, 100); });
     if (Object.keys(found).length && !sget('sessionStorage', 'njob-attr')) sset('sessionStorage', 'njob-attr', JSON.stringify(found));   // 첫 유입 기준
   })();
   window.njAttribution = function () {
@@ -171,7 +172,7 @@
     var b = t.closest('[data-a]'); if (!b) return;
     var a = b.dataset.a;
     if (a === 'pick') push('apply_select', { step: curStep(), option_field: b.dataset.k, option_value: b.dataset.v });
-    else if (a === 'back') { if (!isDone()) push('apply_back', { step: curStep() }); }
+    else if (a === 'back') { if (curStep() === 1) push('apply_close', { step: 1, completed: false, via: 'back' }); else if (!isDone()) push('apply_back', { step: curStep() }); }   // 1단계에서 뒤로 = 창 닫힘
     else if (a === 'close') push('apply_close', { step: curStep(), completed: isDone() });
     else if (a === 'yn') push('consent_choice', { consent_item: b.dataset.k, consent_value: b.dataset.v === '1' ? 'agree' : 'decline' });
     else if (a === 'submit') {
@@ -186,7 +187,7 @@
   }, true);
   document.addEventListener('keydown', function (e) {
     var root = document.getElementById('apply');
-    if (e.key === 'Escape' && root && root.classList.contains('open') && !isDone()) push('apply_close', { step: curStep(), completed: false, via: 'esc' });
+    if (e.key === 'Escape' && root && root.classList.contains('open')) push('apply_close', { step: curStep(), completed: isDone(), via: 'esc' });
   }, true);
   document.addEventListener('change', function (e) {
     if (e.target && e.target.id === 'ap-sido' && e.target.value) push('apply_select', { step: 1, option_field: 'sido', option_value: e.target.value });   // 시/도까지만(시/군/구·입력칸은 보내지 않음)
@@ -205,11 +206,11 @@
         push('apply_open', { entry: lastCta || 'direct', lead_event_id: leadEventId }); lastCta = '';
       }
       wasOpen = open;
-      if (!open) return;
-      if (isDone()) {
+      if (isDone()) {   // 접수 중에 창을 닫아도 완료 화면은 닫힌 창 안에 그려지므로 open 검사보다 먼저 본다
         if (!done) { done = true; push('generate_lead', { lead_event_id: leadEventId, form_id: 'apply' }); }
         return;
       }
+      if (!open) return;
       done = false;
       var step = String(curStep() || '');
       if (step && step !== lastStep) { lastStep = step; push('apply_step', { step: Number(step), step_name: STEP_NAMES[step] }); }
