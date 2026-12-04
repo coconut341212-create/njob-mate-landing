@@ -110,10 +110,8 @@ html.apply-open,html.apply-open body{overflow:hidden}
 @keyframes ap-draw{to{stroke-dashoffset:0}}
 .ap-done .ap-q{margin:22px 0 10px}
 .ap-done .sub{margin:0 0 26px;font-size:15px;line-height:1.7;color:#5B6B85;word-break:keep-all}
-.ap-done .ap-pay{text-align:left;animation:ap-rise .6s .3s cubic-bezier(.2,.8,.2,1) both}
-@keyframes ap-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 
-@media (prefers-reduced-motion:reduce){.apply.open,.ap-step,.ap-done .ap-pay{animation:none}.ap-bar i,.ap-opt,.ap-opt .rd::after{transition:none}.ap-done .ck svg{animation:none;stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.apply.open,.ap-step{animation:none}.ap-bar i,.ap-opt,.ap-opt .rd::after{transition:none}.ap-done .ck svg{animation:none;stroke-dashoffset:0}}
 
 /* ---- 글자 세로 보정: 한글은 줄 상자 중심보다 위쪽에 그려져서, 도형 안에서 정중앙으로 보이도록 내려준다 ---- */
 .ap-opt .tx{position:relative;top:.19em}

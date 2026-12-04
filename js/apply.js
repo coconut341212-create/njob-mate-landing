@@ -1,7 +1,6 @@
 /* 신청 화면: CTA 를 누르면 열리는 5단계 폼 + 접수 완료 화면
  *
  * 확인 필요(TODO-확인필요.md 참고)
- *  - 신청 정보를 보낼 곳: window.NJOB_APPLY_ENDPOINT 가 비어 있으면 어디로도 전송하지 않고 접수 성공만 흉내 냅니다.
  *  - 입금 박스 금액(AMOUNT)과 근거 문구, 90만원 혜택 조건, 동의서 전문(법무 검토)
  */
 (function () {
@@ -11,11 +10,14 @@
   var JOBS = [['직장인', '🏢'], ['주부·육아', '🏠'], ['자영업', '💼'], ['프리랜서', '💻'], ['기타', '🌿']];
   var AGES = [['20대', '🎉'], ['30대', '👟'], ['40대', '🔥'], ['50대', '🕶️'], ['60대 이상', '🏆']];
   var TIMES = [['오전', '🌤️', '09~12시'], ['오후', '☀️', '12~18시']];
+  var UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+  var UTM_STORAGE = 'njob-apply-utm';
+  var utm = sessionUtm();
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var root = document.getElementById('apply');
   if (!root) return;
-  var S, lastFocus, stage, bar, count, backBtn, raf;
+  var S, lastFocus, stage, bar, count, backBtn;
 
   var fmt = function (n) { return n.toLocaleString('ko-KR'); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -47,9 +49,11 @@
       '<div class="ap-ask"><span>' + ask + '</span><span class="ap-yn"><button type="button" data-a="yn" data-k="' + key + '" data-v="1" class="' + (v === true ? 'on' : '') + '">동의</button>' +
       '<button type="button" data-a="yn" data-k="' + key + '" data-v="0" class="no' + (v === false ? ' on' : '') + '">동의 안 함</button></span></div></div>';
   }
-  function payBox(id) {
-    return '<div class="ap-pay"><span class="lg" aria-hidden="true">N</span><div><div class="lb">입금</div><div class="am" id="' + id + '">' + fmt(AMOUNT) + '원</div></div></div>';
+  function payBox() {
+    return '<div class="ap-pay"><span class="lg" aria-hidden="true">N</span><div><div class="lb">입금</div><div class="am">' + fmt(AMOUNT) + '원</div></div></div>';
   }
+  // 아래 동의 문구가 바뀌면 버전도 올린다.
+  var CONSENT_TEXT_VERSION = 'njob-v2';
   var screens = {
     1: function () {
       var sidoOpts = '<option value="">시/도 선택</option>' + Object.keys(window.NJOB_REGIONS).map(function (k) { return '<option' + (S.sido === k ? ' selected' : '') + '>' + k + '</option>'; }).join('');
@@ -62,7 +66,7 @@
     3: function () { return '<h2 class="ap-q" tabindex="-1">연령대가 어떻게 되시나요?</h2>' + optList(AGES, 'age'); },
     4: function () { return '<h2 class="ap-q" tabindex="-1">상담 가능 시간을 선택해주세요</h2>' + optList(TIMES, 'time'); },
     5: function () {
-      return '<h2 class="ap-q" tabindex="-1">지금 신청하면<br><em>90만원 혜택</em>을 받아볼 수 있어요</h2>' + payBox('ap-amt') +
+      return '<h2 class="ap-q" tabindex="-1">지금 신청하면<br><em>90만원 혜택</em>을 받아볼 수 있어요</h2>' + payBox() +
         '<p class="ap-note">* 혜택은 조건 충족 시 지급됩니다.<br>* 첫 달 평균 금액 기준<br>* 수당은 보험계약 체결 후 발생하며 개인차가 있고, 수입을 보장하지 않습니다.</p>' +
         '<div class="ap-field"><label for="ap-name">이름</label><input id="ap-name" type="text" autocomplete="name" placeholder="홍길동" maxlength="20" value="' + esc(S.name) + '"><div class="err" id="ap-name-err"></div></div>' +
         '<div class="ap-field"><label for="ap-phone">휴대폰 번호</label><input id="ap-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13" value="' + esc(S.phone) + '"><div class="err" id="ap-phone-err"></div></div>' +
@@ -73,13 +77,17 @@
         consent('marketing', '위촉 설명회·교육 일정 안내 수신 동의', false,
           '<p>위촉 설명회, 교육 일정 등의 안내를 문자로 받습니다.</p><p>동의하지 않으셔도 상담 신청은 정상적으로 가능합니다.</p>',
           '안내 문자 수신에 동의합니다.') + '</div>' +
+        '<p class="ap-note">안내는 보픽플래너 명의로 발송됩니다</p>' +
+        '<input type="text" name="website" autocomplete="off" tabindex="-1" hidden>' +
         '<button type="button" class="ap-btn" id="ap-submit" data-a="submit" aria-disabled="true"><span>신청 완료하기</span></button><p class="ap-need" id="ap-need" role="status"></p>';
     },
     6: function () {
-      return '<div class="ap-done"><span class="ck">' + ICON.check + '</span><h2 class="ap-q" tabindex="-1">신청이 접수됐어요</h2>' +
-        '<p class="sub">담당자가 확인한 뒤 선택하신 시간대(' + esc(S.time) + ')에 연락드려요.</p>' + payBox('ap-amt') +
-        '<p class="ap-note">* 혜택은 조건 충족 시 지급됩니다.<br>* 첫 달 평균 금액 기준<br>* 수당은 보험계약 체결 후 발생하며 개인차가 있고, 수입을 보장하지 않습니다.</p>' +
-        '<button type="button" class="ap-btn" data-a="close"><span>닫기</span></button></div>';
+      var consentReceipt = S.marketingConsentDate
+        ? '<p class="ap-note">귀하는 ' + esc(S.marketingConsentDate) + ', 위촉 설명회·교육 일정 안내 문자 수신에 동의하셨으며, 처리 완료되었습니다.</p>'
+        : '';
+      return '<div class="ap-done"><span class="ck">' + ICON.check + '</span><h2 class="ap-q" tabindex="-1">상담 신청이 접수되었어요</h2>' +
+        '<p class="sub">접수 확인 안내가 <strong>보픽플래너</strong> 이름의 문자·카카오톡으로 발송됩니다. 희망하신 시간대(오전/오후)에 입력하신 번호로 담당자가 전화드립니다.</p>' +
+        consentReceipt + '<button type="button" class="ap-btn" data-a="close"><span>닫기</span></button></div>';
     }
   };
   function sigunguOpts() {
@@ -98,23 +106,6 @@
     var q = stage.querySelector('.ap-q'); if (q) q.focus({ preventScroll: true });
     root.querySelector('.ap-body').scrollTop = 0;
     if (n === 5) validate();
-    if (n === 6) countUp(document.getElementById('ap-amt'), AMOUNT);
-  }
-
-  /* ---------- 숫자 올라가는 애니메이션 ---------- */
-  function countUp(el, target) {
-    if (!el) return;
-    if (reduce) { el.textContent = fmt(target) + '원'; return; }
-    var t0 = null; el.textContent = '0원';
-    cancelAnimationFrame(raf);
-    setTimeout(function () {
-      (function step(t) {
-        if (t0 === null) t0 = t;
-        var p = Math.min(1, (t - t0) / 1400), v = Math.round(target * (1 - Math.pow(1 - p, 3)));
-        el.textContent = fmt(v) + '원';
-        if (p < 1) raf = requestAnimationFrame(step);
-      })(performance.now());
-    }, 500);
   }
 
   /* ---------- 5단계 입력 검사 ---------- */
@@ -143,17 +134,64 @@
   }
 
   /* ---------- 접수 ---------- */
+  function sessionUtm() {
+    var query = new URLSearchParams(location.search);
+    var incoming = UTM_FIELDS.some(function (key) { return query.has(key); });
+    var stored = {};
+    if (!incoming) {
+      try { stored = JSON.parse(sessionStorage.getItem(UTM_STORAGE)) || {}; }
+      catch (_) { /* 세션 저장소가 차단되어도 신청할 수 있다. */ }
+    }
+    var values = {};
+    UTM_FIELDS.forEach(function (key) {
+      var value = incoming ? query.get(key) : stored[key];
+      if (typeof value === 'string' && value.trim()) values[key] = value.trim().slice(0, 100);
+    });
+    if (incoming) {
+      try { sessionStorage.setItem(UTM_STORAGE, JSON.stringify(values)); }
+      catch (_) { /* 현재 페이지에서는 계속 사용할 수 있다. */ }
+    }
+    return values;
+  }
   function payload() {
     return { region: S.sido + ' ' + S.sigungu, job: S.job, age: S.age, time: S.time, name: S.name.trim(), phone: S.phone,
-      consent: { privacy: S.privacy === true, marketing: S.marketing === true }, at: new Date().toISOString() };
+      consent: { privacy: S.privacy === true, marketing: S.marketing === true } };
   }
-  /* 확인 필요: 전송처가 정해지면 window.NJOB_APPLY_ENDPOINT 에 주소를 넣으세요. 비어 있으면 아무 곳으로도 보내지 않습니다. */
-  function submitApplication(data) {
+  function backupToSheet(data, ts) {
     var url = window.NJOB_APPLY_ENDPOINT;
-    if (!url) return new Promise(function (r) { setTimeout(r, 700); });
-    /* 구글 Apps Script 웹 앱은 브라우저 사전 확인(CORS)에 답하지 않으므로 text/plain + no-cors 로 보낸다.
-       응답 내용은 읽을 수 없고, 네트워크 오류가 없으면 접수된 것으로 본다. */
-    return fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
+    if (!url) return;
+    // 전환 기간용 보조 전송. Apps Script의 기존 요청 형식을 유지한다.
+    fetch(url, {
+      method: 'POST', mode: 'no-cors', keepalive: true,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({}, data, { at: ts }))
+    }).catch(function () { /* ERP 접수 결과에 영향을 주지 않는다. */ });
+  }
+  function submitApplication(data, ts) {
+    var url = window.NJOB_ERP_ENDPOINT;
+    if (!url) return Promise.reject(new Error('not_ready'));
+    var website = stage.querySelector('[name=website]').value;
+    var body = Object.assign({}, data, utm, {
+      consent_text_version: CONSENT_TEXT_VERSION,
+      landing_url: location.origin + location.pathname,
+      attribution: window.njAttribution ? window.njAttribution() : undefined,   // 광고·A/B 연결 값(js/track.js). 이름·번호는 들어 있지 않다.
+      ts: ts,
+      website: website
+    });
+    return fetch(url, {
+      method: 'POST', mode: 'cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (response) {
+      if (!response.ok) throw new Error('submission_failed');
+      return response.json().then(function (result) {
+        if (!result || result.ok !== true) throw new Error('submission_failed');
+        // 새 접수만 시트에 저장해 ERP에서 합쳐진 신청이 이관 때 되살아나지 않게 한다.
+        var stored = response.status === 201 && !website;
+        if (stored) backupToSheet(data, ts);
+        return stored;
+      });
+    });
   }
   function submit() {
     if (!validate()) {                                  // 비어 있는 곳으로 이동해서 알려준다
@@ -162,15 +200,26 @@
       return;
     }
     var btn = document.getElementById('ap-submit'); btn.disabled = true; btn.firstElementChild.textContent = '접수 중…';
-    submitApplication(payload()).then(function () { go(6); }).catch(function () {
+    var data = payload(), submittedAt = new Date();
+    submitApplication(data, submittedAt.toISOString()).then(function (stored) {
+      if (root.hidden || !stage.contains(btn)) return;
+      // 재접수나 자동 입력 성공 응답은 이번 수신동의를 새로 기록하지 않는다.
+      if (stored && data.consent.marketing) {
+        S.marketingConsentDate = new Intl.DateTimeFormat('ko-KR', {
+          timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric'
+        }).format(submittedAt);
+      }
+      go(6);
+    }).catch(function () {
+      if (root.hidden || !stage.contains(btn)) return;
       btn.disabled = false; btn.firstElementChild.textContent = '신청 완료하기'; validate();
-      var err = document.getElementById('ap-phone-err'); if (err) err.textContent = '일시적인 오류가 있어요. 잠시 후 다시 시도해 주세요.';
+      var err = document.getElementById('ap-need'); if (err) err.textContent = '일시적인 오류가 있어요. 잠시 후 다시 시도해 주세요.';
     });
   }
 
   /* ---------- 열기/닫기 ---------- */
   function open() {
-    S = { step: 1, sido: '', sigungu: '', job: '', age: '', time: '', name: '', phone: '', privacy: null, marketing: null };
+    S = { step: 1, sido: '', sigungu: '', job: '', age: '', time: '', name: '', phone: '', privacy: null, marketing: null, marketingConsentDate: '' };
     lastFocus = document.activeElement; root.hidden = false; root.classList.add('open'); document.documentElement.classList.add('apply-open');
     go(1);
   }
@@ -223,9 +272,9 @@
     if (e.target.id === 'ap-phone' && S.phone && !PHONE_RE.test(S.phone)) document.getElementById('ap-phone-err').textContent = '휴대폰 번호를 확인해 주세요.';
   });
   window.njOpenApply = open;
-  var dbg = location.search.match(/[?&]apply=(\d)/);              // 확인용: ?apply=5 처럼 특정 단계를 바로 연다
+  var dbg = location.search.match(/[?&]apply=([1-5])(?:&|$)/);              // 확인용: ?apply=5 처럼 특정 단계를 바로 연다
   if (dbg) {
-    open(); S.sido = '서울'; S.sigungu = '강남구'; S.job = '직장인'; S.age = '30대'; S.time = '오전';
+    open(); S.sido = '부산'; S.sigungu = '해운대구'; S.job = '직장인'; S.age = '30대'; S.time = '오전';
     if (+dbg[1] > 1) go(+dbg[1]);
   }
 })();
