@@ -5,6 +5,7 @@
  *    동의 여부·오류가 난 칸 이름 같은 분류값뿐이다.
  *  - apply.js 는 건드리지 않고 #apply 화면 변화만 관찰한다(ERP 연동 패치와 충돌 없음).
  *  - 모든 이벤트에 landing_version 과 ab_assign(진행 중인 A/B 배정)이 자동으로 붙는다.
+ *  - GTM 이 이전 값을 유지하므로 push() 는 값을 주지 않은 매개변수를 undefined 로 비워 보낸다.
  *
  * 이벤트 목록 (이름 → 붙는 값)
  *  landing_view         접속 시 1회                     (공통값만)
@@ -39,6 +40,12 @@
   var LANDING_VERSION = 'v1';       // 화면 구성을 크게 바꿀 때 올린다(v2…). 모든 이벤트에 붙는다.
   var SEND_CLICK_IDS = false;       // true 로 바꾸면 njAttribution() 에 광고 클릭 ID(gclid 등)가 포함된다 — 처리방침·동의 문구 반영 뒤에만.
   var STEP_NAMES = { 1: 'region', 2: 'job', 3: 'age', 4: 'time', 5: 'info', 6: 'done' };
+  var GTM_RESET_PARAMS = [
+    'placement', 'section', 'section_order', 'step', 'step_name', 'option_field',
+    'option_value', 'percent', 'engaged_seconds', 'faq_item', 'calc_tab', 'entry',
+    'error_field', 'consent_item', 'consent_value', 'missing', 'completed', 'via',
+    'exp_id', 'exp_variant', 'lead_event_id', 'form_id'
+  ];
 
   var dl = window.dataLayer = window.dataLayer || [];
   var assigned = {};                // 실험 배정: { hero_copy: 'B' }
@@ -50,6 +57,7 @@
   }
   function push(name, params) {
     var o = { event: name, landing_version: LANDING_VERSION };
+    GTM_RESET_PARAMS.forEach(function (k) { o[k] = undefined; });
     var ab = abAssign(); if (ab) o.ab_assign = ab;
     if (params) Object.keys(params).forEach(function (k) { if (params[k] !== undefined && params[k] !== null && params[k] !== '') o[k] = params[k]; });
     dl.push(o);
