@@ -188,6 +188,12 @@
         if (!result || result.ok !== true) throw new Error('submission_failed');
         // 새 접수만 시트에 저장해 ERP에서 합쳐진 신청이 이관 때 되살아나지 않게 한다.
         var stored = response.status === 201 && !website;
+        if (stored && (body.utm_source || '').trim().toLowerCase() !== 'internal_test') {
+          try {
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push({ event: 'njob_application_accepted' });
+          } catch (_) { /* 측정 오류가 접수 결과나 시트 백업에 영향을 주지 않는다. */ }
+        }
         if (stored) backupToSheet(data, ts);
         return stored;
       });
