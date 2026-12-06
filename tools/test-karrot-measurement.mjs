@@ -8,7 +8,10 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const key = 'njob-karrot-measurement-v1';
 const optIn = { event: 'njob_karrot_opt_in' };
 
-function fixture({ stored = null, readFails = false, writeFails = false, pushFails = false, hasDataLayer = true } = {}) {
+function fixture({
+  stored = null, readFails = false, writeFails = false, removeFails = false,
+  pushFails = false, hasDataLayer = true,
+} = {}) {
   const events = [];
   const pageListeners = {};
   const windowListeners = {};
@@ -19,18 +22,15 @@ function fixture({ stored = null, readFails = false, writeFails = false, pushFai
     addEventListener(type, callback) { this[type] = callback; },
   });
   const notice = control();
-  const apply = { hidden: true };
   const allow = control();
   const deny = control();
   const status = control();
   const refresh = control();
-  const refreshButtons = control();
   const nodes = {
     '[data-karrot-choice="allow"]': [allow],
     '[data-karrot-choice="deny"]': [deny],
     '[data-karrot-status]': [status],
     '[data-karrot-refresh]': [refresh],
-    '[data-karrot-refresh-button]': [refreshButtons],
   };
   const storage = {
     getItem(name) {
@@ -42,6 +42,11 @@ function fixture({ stored = null, readFails = false, writeFails = false, pushFai
       assert.equal(name, key);
       if (writeFails) throw new Error('Cannot write storage');
       stored = value;
+    },
+    removeItem(name) {
+      assert.equal(name, key);
+      if (removeFails) throw new Error('Cannot remove storage');
+      stored = null;
     },
   };
   const window = {
@@ -58,7 +63,7 @@ function fixture({ stored = null, readFails = false, writeFails = false, pushFai
   };
   const document = {
     addEventListener(type, callback) { pageListeners[type] = callback; },
-    getElementById: (id) => ({ 'karrot-first-visit': notice, apply })[id],
+    getElementById: (id) => id === 'karrot-first-visit' ? notice : null,
     querySelectorAll: (selector) => nodes[selector] ?? [],
   };
   if (!hasDataLayer) delete window.dataLayer;
@@ -69,7 +74,7 @@ function fixture({ stored = null, readFails = false, writeFails = false, pushFai
   return {
     initialAllowed,
     allowed: window.njobKarrotMeasurementAllowed,
-    events, initialEvents, notice, apply, allow, deny, refresh, refreshButtons, status,
+    events, initialEvents, notice, allow, deny, refresh, status,
     saved: () => stored,
     reloads: () => reloads,
     otherTab(value) {
@@ -128,21 +133,15 @@ test('saved consent can create the queue before GTM has loaded', () => {
   assert.deepEqual(page.initialEvents, [optIn]);
 });
 
-test('revocation is immediately OFF and refresh is manual and blocked during application', () => {
+test('revocation is immediately OFF and only asks for manual refresh after application', () => {
   const page = fixture({ stored: 'allowed' });
   page.deny.click();
   assert.equal(page.allowed(), false);
   assert.equal(page.saved(), 'denied');
   assert.deepEqual(page.events, [optIn]);
   assert.equal(page.refresh.hidden, false);
-  assert.equal(page.refreshButtons.hidden, false);
   assert.equal(page.reloads(), 0);
-  page.apply.hidden = false;
-  page.refreshButtons.click();
-  assert.equal(page.reloads(), 0);
-  page.apply.hidden = true;
-  page.refreshButtons.click();
-  assert.equal(page.reloads(), 1);
+  assert.match(html, /상담 신청이 끝난 뒤 브라우저에서 이 페이지를 새로고침/);
 });
 
 test('explicitly allowing again after revocation dispatches once more', () => {
@@ -169,13 +168,20 @@ test('failed opt-in write keeps measurement OFF', () => {
   assert.match(page.status.textContent, /저장/);
 });
 
-test('failed revoke keeps this page OFF and prevents restoring stale consent by refreshing', () => {
+test('failed deny write removes the stale permission if storage can still delete it', () => {
   const page = fixture({ stored: 'allowed', writeFails: true });
   page.deny.click();
   assert.equal(page.allowed(), false);
+  assert.equal(page.saved(), null);
+  assert.equal(page.refresh.hidden, false);
+});
+
+test('unpersistable revocation keeps this page OFF and asks the visitor to retry', () => {
+  const page = fixture({ stored: 'allowed', writeFails: true, removeFails: true });
+  page.deny.click();
+  assert.equal(page.allowed(), false);
   assert.deepEqual(page.events, [optIn]);
-  assert.equal(page.refreshButtons.hidden, true);
-  page.refreshButtons.click();
+  assert.equal(page.refresh.hidden, true);
   assert.equal(page.reloads(), 0);
   assert.match(page.status.textContent, /저장/);
 });
@@ -185,7 +191,17 @@ test('revocation from another tab stops measurement here without dispatch', () =
   page.otherTab('denied');
   assert.equal(page.allowed(), false);
   assert.deepEqual(page.events, [optIn]);
-  assert.equal(page.refreshButtons.hidden, false);
+  assert.equal(page.refresh.hidden, false);
+});
+
+test('explicit refusal overrides a newer permission in storage while this tab is already OFF', () => {
+  const page = fixture({ stored: 'allowed' });
+  page.otherTab('denied');
+  page.otherTab('allowed');
+  assert.equal(page.allowed(), false);
+  page.deny.click();
+  assert.equal(page.saved(), 'denied');
+  assert.deepEqual(page.events, [optIn]);
 });
 
 test('a throwing dataLayer does not interfere with the stored choice', () => {

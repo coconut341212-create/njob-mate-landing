@@ -1,0 +1,70 @@
+.karrot-notice,
+.karrot-footer {
+  background: #f4f6ff;
+  color: #182348;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.karrot-notice {
+  border-bottom: 1px solid #ccd5ee;
+  scroll-snap-align: start;
+}
+
+.karrot-footer {
+  border-top: 1px solid #ccd5ee;
+  scroll-snap-align: end;
+}
+
+.karrot-content {
+  max-width: 52rem;
+  margin-inline: auto;
+  padding: 1rem;
+}
+
+.karrot-footer h2 {
+  font-size: 1.25rem;
+  margin-block: .75rem .25rem;
+}
+
+.karrot-footer p + p,
+.karrot-footer p:last-child,
+.karrot-status:not(:empty),
+.karrot-refresh {
+  margin-top: .5rem;
+}
+
+.karrot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .75rem;
+  margin-top: .5rem;
+}
+
+.karrot-content a {
+  color: #1235a0;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.karrot-content button {
+  min-height: 2.75rem;
+  border: 1px solid #4961a4;
+  border-radius: .4rem;
+  background: #fff;
+  color: #182348;
+  padding: .375rem .875rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.karrot-content :focus-visible {
+  outline: 2px solid #1235a0;
+  outline-offset: 3px;
+}
+
+html.apply-open .karrot-notice,
+html.apply-open .karrot-footer {
+  visibility: hidden;
+}
